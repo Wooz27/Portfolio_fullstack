@@ -1,0 +1,24 @@
+# Environment
+.env
+.env.*
+!.env.example
+
+# Tooling / editor internals
+.commandcode/
+.DS_Store
+
+# Python / Django
+.venv/
+backend/.venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+backend/media/
+backend/staticfiles/
+
+# Node / Astro
+frontend/node_modules/
+frontend/dist/
+frontend/.astro/
+npm-debug.log*
+pnpm-debug.log*
