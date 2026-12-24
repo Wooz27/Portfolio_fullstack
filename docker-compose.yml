@@ -11,8 +11,9 @@ services:
     environment:
       REDIS_URL: redis://redis:6379/0
       RAG_CV_DIR: /app/cv
+      SQLITE_PATH: /app/data/db.sqlite3
     volumes:
-      - ./backend/db.sqlite3:/app/db.sqlite3
+      - ./backend/data:/app/data
       - ./backend/media:/app/media
       - ./frontend/public/cv:/app/cv:ro
     depends_on:
@@ -25,12 +26,15 @@ services:
         SITE_URL: ${SITE_URL:-https://portfolio.casatos.online}
         PUBLIC_API_URL: ${PUBLIC_API_URL:-/api}
         PUBLIC_SITE_TITLE: ${PUBLIC_SITE_TITLE:-Reynaldo Manzanilla}
+        PUBLIC_SITE_DESCRIPTION: ${PUBLIC_SITE_DESCRIPTION:-Ingeniero de Soluciones de IA. Sistemas de IA para clientes, backends en Python, automatización con LLM e infraestructura propia.}
         PUBLIC_SITE_AUTHOR: ${PUBLIC_SITE_AUTHOR:-Reynaldo Manzanilla}
         PUBLIC_EMAIL: ${PUBLIC_EMAIL:-reymanz7000@gmail.com}
         PUBLIC_GITHUB_URL: ${PUBLIC_GITHUB_URL:-https://github.com/Wooz27}
         PUBLIC_GITHUB_USER: ${PUBLIC_GITHUB_USER:-Wooz27}
         PUBLIC_LINKEDIN_URL: ${PUBLIC_LINKEDIN_URL:-}
         PUBLIC_LINKEDIN_USER: ${PUBLIC_LINKEDIN_USER:-}
+        PUBLIC_FACEBOOK_URL: ${PUBLIC_FACEBOOK_URL:-}
+        PUBLIC_FACEBOOK_USER: ${PUBLIC_FACEBOOK_USER:-}
         PUBLIC_LOCATION: ${PUBLIC_LOCATION:-Tizimín, Yucatán, México}
         PUBLIC_PHONE: ${PUBLIC_PHONE:-+52 986 100 0223}
     restart: unless-stopped
