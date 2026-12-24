@@ -5,32 +5,38 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-export function formatDate(date: Date) {
-  return Intl.DateTimeFormat("en-US", {
+export function formatDate(
+  date: Date | string,
+  lang: "en" | "es" = "en",
+) {
+  const parsed = typeof date === "string" ? new Date(date) : date
+  return Intl.DateTimeFormat(lang === "es" ? "es-ES" : "en-US", {
     month: "short",
     day: "2-digit",
-    year: "numeric"
-  }).format(date)
+    year: "numeric",
+  }).format(parsed)
+}
+
+export function readingMinutes(html: string) {
+  const textOnly = html.replace(/<[^>]+>/g, "")
+  const wordCount = textOnly.trim() === "" ? 0 : textOnly.split(/\s+/).length
+  return Math.max(1, Math.round(wordCount / 200))
 }
 
 export function readingTime(html: string) {
-  const textOnly = html.replace(/<[^>]+>/g, "")
-  const wordCount = textOnly.split(/\s+/).length
-  const readingTimeMinutes = ((wordCount / 200) + 1).toFixed()
-  return `${readingTimeMinutes} min read`
+  return `${readingMinutes(html)} min read`
 }
 
-
 export function truncateText(str: string, maxLength: number): string {
-  const ellipsis = '…';
+  const ellipsis = "…"
 
-  if (str.length <= maxLength) return str;
+  if (str.length <= maxLength) return str
 
-  const trimmed = str.trimEnd();
-  if (trimmed.length <= maxLength) return trimmed;
+  const trimmed = str.trimEnd()
+  if (trimmed.length <= maxLength) return trimmed
 
-  const cutoff = maxLength - ellipsis.length;
-  let sliced = str.slice(0, cutoff).trimEnd();
+  const cutoff = maxLength - ellipsis.length
+  const sliced = str.slice(0, cutoff).trimEnd()
 
-  return sliced + ellipsis;
+  return sliced + ellipsis
 }

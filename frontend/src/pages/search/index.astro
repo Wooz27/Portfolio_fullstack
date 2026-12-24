@@ -1,24 +1,28 @@
 ---
-import { type CollectionEntry, getCollection } from "astro:content";
-import PageLayout from "@layouts/PageLayout.astro";
-import TopLayout from "@layouts/TopLayout.astro";
-import BottomLayout from "@layouts/BottomLayout.astro";
-import Search from "@components/Search";
-import { SEARCH } from "@consts";
+import PageLayout from "@layouts/PageLayout.astro"
+import TopLayout from "@layouts/TopLayout.astro"
+import BottomLayout from "@layouts/BottomLayout.astro"
+import Search from "@components/Search"
+import { getPosts, getProjects, postToEntry, projectToEntry, sortEntriesByDate } from "@lib/api"
+import { translate } from "@i18n"
 
-const posts = (await getCollection("blog")).filter((post) => !post.data.draft);
-
-const projects = (await getCollection("projects")).filter(
-  (post) => !post.data.draft,
-);
-
-const data = [...posts, ...projects] as CollectionEntry<"blog">[];
+const [posts, projects] = await Promise.all([getPosts(), getProjects()])
+const data = sortEntriesByDate([
+  ...posts.map(postToEntry),
+  ...projects.map(projectToEntry),
+])
+const t = (key: string) => translate("en", key)
 ---
 
-<PageLayout title={SEARCH.TITLE} description={SEARCH.DESCRIPTION}>
+<PageLayout
+  title={t("page.search.title")}
+  description={t("page.search.description")}
+  titleKey="pageTitle.search"
+  descriptionKey="page.search.description"
+>
   <TopLayout>
-    <div class="animate page-heading">
-      {SEARCH.TITLE}
+    <div data-i18n="page.search.title" class="animate page-heading">
+      {t("page.search.title")}
     </div>
   </TopLayout>
   <BottomLayout>

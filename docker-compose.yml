@@ -5,18 +5,35 @@ services:
     volumes:
       - ./backend:/app
     ports:
-      - "192.168.1.158:8000:8000"
-    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+      - "${HOST_BIND:-127.0.0.1}:${BACKEND_PORT:-8000}:${BACKEND_PORT:-8000}"
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:${BACKEND_PORT:-8000}"
 
   frontend:
     build: ./frontend
     environment:
-      PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:8000/api}
+      FRONTEND_PORT: ${FRONTEND_PORT:-4321}
+      FRONTEND_HOST: ${FRONTEND_HOST:-0.0.0.0}
+      SITE_URL: ${SITE_URL:-}
+      PUBLIC_API_URL: ${PUBLIC_API_URL:-}
+      PUBLIC_BACKEND_PORT: ${BACKEND_PORT:-8000}
+      PUBLIC_SITE_TITLE: ${PUBLIC_SITE_TITLE:-}
+      PUBLIC_SITE_DESCRIPTION: ${PUBLIC_SITE_DESCRIPTION:-}
+      PUBLIC_SITE_AUTHOR: ${PUBLIC_SITE_AUTHOR:-}
+      PUBLIC_EMAIL: ${PUBLIC_EMAIL:-}
+      PUBLIC_EMAIL_LABEL: ${PUBLIC_EMAIL_LABEL:-}
+      PUBLIC_GITHUB_URL: ${PUBLIC_GITHUB_URL:-}
+      PUBLIC_GITHUB_USER: ${PUBLIC_GITHUB_USER:-}
+      PUBLIC_LINKEDIN_URL: ${PUBLIC_LINKEDIN_URL:-}
+      PUBLIC_LINKEDIN_USER: ${PUBLIC_LINKEDIN_USER:-}
+      PUBLIC_FACEBOOK_URL: ${PUBLIC_FACEBOOK_URL:-}
+      PUBLIC_FACEBOOK_USER: ${PUBLIC_FACEBOOK_USER:-}
+      PUBLIC_LOCATION: ${PUBLIC_LOCATION:-}
+      PUBLIC_PHONE: ${PUBLIC_PHONE:-}
     volumes:
       - ./frontend:/app
       - /app/node_modules
     ports:
-      - "4321:4321"
+      - "${HOST_BIND:-127.0.0.1}:${FRONTEND_PORT:-4321}:${FRONTEND_PORT:-4321}"
     depends_on:
       - backend
-    command: sh -c "npm run dev -- --host 0.0.0.0"
+    command: sh -c "npm run dev"

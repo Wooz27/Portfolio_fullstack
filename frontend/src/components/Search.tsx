@@ -1,29 +1,33 @@
-import type { CollectionEntry } from "astro:content"
 import { createEffect, createSignal } from "solid-js"
 import Fuse from "fuse.js"
 import ArrowCard from "@components/ArrowCard"
 import SearchBar from "@components/SearchBar"
+import type { Entry } from "@lib/api"
+import { createLang } from "@lib/useLang"
+import { translate } from "@i18n"
 
 type Props = {
-  data: CollectionEntry<"blog">[]
+  data: Entry[]
 }
 
-export default function Search({ data }: Props) {
+export default function Search(props: Props) {
+  const lang = createLang()
   const [query, setQuery] = createSignal("")
-  const [results, setResults] = createSignal<CollectionEntry<"blog">[]>([])
+  const [results, setResults] = createSignal<Entry[]>([])
 
-  const fuse = new Fuse(data, {
-    keys: ["slug", "data.title", "data.summary", "data.tags"],
+  const fuse = new Fuse(props.data, {
+    keys: ["slug", "data.title", "data.summary", "data.tags", "data.stack"],
     includeMatches: true,
     minMatchCharLength: 2,
     threshold: 0.4,
   })
 
   createEffect(() => {
-    if (query().length < 2) {
+    const value = query()
+    if (value.length < 2) {
       setResults([])
     } else {
-      setResults(fuse.search(query()).map((result) => result.item))
+      setResults(fuse.search(value).map((result) => result.item))
     }
   })
 
@@ -34,15 +38,23 @@ export default function Search({ data }: Props) {
 
   return (
     <div class="flex flex-col">
-      <SearchBar onSearchInput={onSearchInput} query={query} setQuery={setQuery} placeholderText="What are you looking for?" />
+      <SearchBar
+        onSearchInput={onSearchInput}
+        query={query}
+        setQuery={setQuery}
+        placeholderText={translate(lang(), "search.placeholder")}
+      />
 
-      {(query().length >= 2 && results().length >= 1) && (
+      {query().length >= 2 && results().length >= 1 && (
         <div class="mt-12">
           <div class="text-sm uppercase mb-2">
-            Found {results().length} results for {`'${query()}'`}
+            {translate(lang(), "search.results", {
+              count: results().length,
+              query: query(),
+            })}
           </div>
           <ul class="flex flex-col gap-3">
-            {results().map(result => (
+            {results().map((result) => (
               <li>
                 <ArrowCard entry={result} pill={true} />
               </li>

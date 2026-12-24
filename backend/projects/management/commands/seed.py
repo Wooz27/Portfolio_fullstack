@@ -20,7 +20,7 @@ PROJECTS = [
         "title": "Panel de Facturación Nova",
         "slug": "panel-de-facturacion-nova",
         "summary": "Plataforma interna para emitir, conciliar y exportar facturas electrónicas.",
-        "content": "Plataforma interna para emitir, conciliar y exportar facturas electrónicas. Reemplaza el proceso manual en hojas de cálculo con validación fiscal automática, seguimiento de pagos y reportes contables listos para contador.",
+        "content": "Plataforma interna para emitir, reconciliar y exportar facturas electrónicas. Reemplaza el proceso manual en hojas de cálculo con validación fiscal automática, seguimiento de pagos y reportes contables listos para contador.",
         "date": date(2026, 11, 18),
         "type": Project.Type.CLIENT,
         "demo_url": "https://facturacion-nova.example.com",
@@ -238,32 +238,42 @@ Los filtros por tag se pueden combinar con la búsqueda: primero se aplica el fi
 
 WORKS = [
     {
-        "company": "Independiente",
-        "role": "Desarrollador Full-Stack",
-        "date_start": date(2025, 1, 1),
+        "company": "Proyectos freelance",
+        "role": "Desarrollo full stack y automatización",
+        "date_start": date(2024, 9, 1),
         "date_end": None,
-        "content": "Diseño y desarrollo de aplicaciones web para clientes pequeños y medianos. Me encargo del backend con Django y de la parte de frontend con Astro y React.",
+        "content": """Trabajo en proyectos de software para negocios locales.
+
+Para Gran Bosques desarrollé la aplicación completa de reservas de lotes, con interfaz en Flutter, backend en Python, APIs REST, disponibilidad en tiempo real y emisión de comprobantes.
+
+Para Casa Makech implementé un sistema de reservas para restaurante con Python, SQL y APIs REST. Incluye validación por código QR y un panel de control de horarios.
+
+Para Motel El Jardín automaticé los reportes de campañas con Python, n8n y SQL.""",
     },
     {
-        "company": "Estudio Marea",
-        "role": "Desarrollador Backend",
-        "date_start": date(2024, 3, 1),
-        "date_end": date(2024, 12, 31),
-        "content": "Construcción de APIs con Django REST Framework, modelado de datos en PostgreSQL y tareas de integración con servicios externos.",
+        "company": "UBSS (startup)",
+        "role": "Desarrollo e integración de agentes de IA",
+        "date_start": date(2025, 2, 1),
+        "date_end": date(2026, 10, 31),
+        "content": """Implementé agentes en Python con LangChain y LangGraph e integré flujos de n8n con los servicios internos del producto.
+
+También me encargué del manejo de errores en las integraciones, probé los flujos antes de cada despliegue y documenté su operación y mantenimiento.""",
     },
     {
-        "company": "Cooperativa Ruta Verde",
-        "role": "Desarrollador Web",
-        "date_start": date(2023, 6, 1),
-        "date_end": date(2024, 2, 29),
-        "content": "Desarrollo de catálogo y sistema de pedidos para productores locales. También colaboré en la optimización del panel de reparto.",
+        "company": "Teteocan Technologies (startup)",
+        "role": "Automatización con agentes de IA (remoto)",
+        "date_start": date(2024, 8, 1),
+        "date_end": date(2025, 1, 31),
+        "content": """Usé agentes de IA con LangChain y n8n para automatizar tareas operativas.
+
+También integré APIs con Python para extraer datos y programé la generación de reportes en n8n.""",
     },
     {
-        "company": "Universidad",
-        "role": "Monitor de Programación",
-        "date_start": date(2022, 8, 1),
-        "date_end": date(2023, 5, 31),
-        "content": "Acompañamiento a estudiantes de primer año en fundamentos de programación y resolución de ejercicios prácticos.",
+        "company": "Hands Technology (startup)",
+        "role": "Automatización web y extracción de datos",
+        "date_start": date(2020, 1, 1),
+        "date_end": date(2022, 12, 31),
+        "content": """Desarrollé scripts en Python y Selenium para consultar catálogos web de forma periódica y registrar precios y disponibilidad de productos.""",
     },
 ]
 

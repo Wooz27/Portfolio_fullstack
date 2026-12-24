@@ -1,15 +1,15 @@
 # Portfolio Fullstack
 
-Portfolio personal fullstack: una API y panel de administración en **Django + Django REST Framework** y un frontend basado en la plantilla **Astro Sphere** (Astro + Tailwind CSS + SolidJS).
+Portafolio personal de Reynaldo Isai Manzanilla Arjona, desarrollador de inteligencia artificial y automatización. Incluye una API y panel de administración en **Django + Django REST Framework** y un frontend basado en **Astro Sphere** (Astro, Tailwind CSS y SolidJS).
 
-El proyecto está en pleno desarrollo. El backend ya expone las APIs base del portfolio; el frontend todavía conserva la base de la plantilla y tiene pendientes la actualización de dependencias, la internacionalización (ES/EN), la integración completa con la API y la limpieza de contenidos de demostración.
+El proyecto sigue en desarrollo. El backend expone las APIs base de proyectos, blog y experiencia; el frontend ya consume esas APIs, actualiza sus dependencias principales y tiene selector de idioma español/inglés. Los proyectos reales se irán registrando uno por uno en la base de datos desde el panel o la API.
 
 ## Stack
 
 - **Backend:** Python, Django 6.1, Django REST Framework 3.18, django-cors-headers, Pillow, SQLite (desarrollo).
-- **Frontend:** Astro, TypeScript, Tailwind CSS, SolidJS, Fuse.js (heredado de Astro Sphere; pendiente de actualización de versiones).
-- **Contenedores:** Docker Compose con un servicio de backend y otro de frontend.
-- **Base de datos de pruebas:** SQLite con un comando `seed` que genera datos e imágenes falsas.
+- **Frontend:** Astro 7, TypeScript, Tailwind CSS 4, SolidJS, Fuse.js, marked.
+- **Contenedores:** Docker Compose con servicios de backend y frontend.
+- **Datos de prueba:** comando `seed` manual con proyectos de ejemplo, posts, experiencia y portadas generadas con Pillow.
 
 ## Estructura del repositorio
 
@@ -19,7 +19,7 @@ El proyecto está en pleno desarrollo. El backend ya expone las APIs base del po
 ├── .env                    # variables de entorno locales (ignorado por git)
 ├── backend/
 │   ├── config/             # settings, urls, wsgi/asgi
-│   ├── projects/           # proyectos + imágenes (antes app "backend")
+│   ├── projects/           # proyectos + imágenes
 │   ├── blog/               # posts, imágenes y fragmentos de código
 │   ├── work/               # experiencia laboral
 │   ├── tags/               # catálogos globales Tag y Stack
@@ -30,10 +30,13 @@ El proyecto está en pleno desarrollo. El backend ya expone las APIs base del po
 │   └── db.sqlite3
 └── frontend/
     ├── src/
+    │   ├── data/profile.json   # datos del CV que no viven en la base de datos
+    │   ├── i18n.ts             # textos de interfaz en inglés y español
+    │   └── ...
     ├── public/
     ├── package.json
     ├── Dockerfile
-    └── README.md           # README original de la plantilla
+    └── README.md               # README original de la plantilla
 ```
 
 ## Frontend y créditos de la plantilla
@@ -42,26 +45,28 @@ El frontend parte de **Astro Sphere**, creado por **Mark Horn** ([@markhorn-dev]
 - Repositorio original: <https://github.com/markhorn-dev/astro-sphere>
 - Licencia: **MIT** (ver `frontend/LICENSE`).
 
-Se incluyó como base del portfolio dentro de `frontend/` y de momento solo se le agregó la configuración de Docker (`frontend/Dockerfile` y `.dockerignore`) y su servicio en `docker-compose.yml`. La plantilla original es de 2024, por lo que queda pendiente actualizar sus dependencias principales (Astro 4 → 7, Tailwind 3 → 4, SolidJS y plugins de Astro), limpiar archivos de demo y conectarla a la API.
+### Cambios agregados al frontend
 
-### Pendientes conocidos del frontend
+- Dependencias actualizadas a Astro 7, Tailwind CSS 4, TypeScript 6 y plugins compatibles.
+- Corrección de `tsconfig.json` sin `baseUrl` y con soporte para JSON.
+- Selector de idioma ES/EN en header y drawer, con persistencia en `localStorage`.
+- Páginas de inicio, proyectos, blog, experiencia, búsqueda y RSS conectadas a la API de Django.
+- Soporte para `stack`, `draft`, imágenes y `code_fragments` en tarjetas y detalles.
+- Datos del CV que no están en la base de datos (perfil, competencias, infraestructura, formación e idiomas) en `frontend/src/data/profile.json`.
+- Limpieza de contenidos de demostración, lockfile duplicado, assets de demo y script de lint roto.
+- Icono de Facebook en lugar de Twitter/X en la lista de redes sociales.
+- Configuración dinámica por variables de entorno para URL del sitio, puertos, API, metadata y redes.
 
-- Actualizar versiones y adaptar la configuración a Astro 7 / Tailwind 4.
-- Añadir selector de idioma inglés/español.
-- Conectar las páginas de inicio, proyectos, blog, trabajo, búsqueda y RSS a la API de Django.
-- Mostrar los campos extra que ya expone el backend (`stack`, `draft`, imágenes, `code_fragments`, `work`).
-- Reemplazar los contenidos de demostración y limpiar restos de la plantilla (lockfile duplicado, assets de demo, script de lint roto).
+## Backend: qué incluye
 
-## Backend: qué se ha agregado hasta ahora
-
-El backend se organizó en apps de Django por dominio, todas encapsuladas bajo `backend/`:
+El backend está organizado en apps de Django bajo `backend/`:
 
 - **`projects`**: modelo `Project` con `title`, `slug`, `summary`, `content`, `date`, `type`, `tags`, `stack`, `demo_url`, `repo_url` y `draft`; modelo `Image` asociado.
 - **`blog`**: modelo `Post` con `title`, `slug`, `summary`, `content`, `tags`, `stack`, `draft`, fechas; modelos `Image` y `CodeFragment`.
 - **`work`**: modelo `Work` con `company`, `role`, `date_start`, `date_end` y `content`.
 - **`tags`**: modelos globales `Tag` y `Stack` compartidos mediante relaciones muchos-a-muchos con proyectos y posts.
 - **Panel de administración** registrado para todos los modelos.
-- **Seed idempotente** (`python manage.py seed`): crea 8 proyectos, 5 posts, 4 trabajos, tags, stacks e imágenes PNG generadas con Pillow.
+- **Seed manual** (`python manage.py seed`): proyectos de ejemplo, posts, trabajos basados en el CV, tags, stacks e imágenes PNG generadas con Pillow. **No se ejecuta automáticamente** en Docker ni al arrancar el servidor.
 
 ### API
 
@@ -73,13 +78,24 @@ El backend se organizó en apps de Django por dominio, todas encapsuladas bajo `
 | GET | `/api/posts/<slug>/` | Detalle de post por slug |
 | GET | `/api/work/` | Experiencia laboral |
 
-Las respuestas ya usan los nombres que consume el frontend: `title`, `summary`, `date`, `content`, `slug`, `tags`, `stack`, `draft`, `demoUrl`, `repoUrl`, `images`, `code_fragments`, `dateStart`/`dateEnd`, etc. Los listados devuelven datos ligeros y los detalles incluyen contenido e imágenes.
+Los listados devuelven datos ligeros y los detalles incluyen contenido, imágenes y fragmentos de código. Los nombres de campo (`title`, `summary`, `date`, `tags`, `stack`, `demoUrl`, `repoUrl`, `dateStart`, `dateEnd`, etc.) coinciden con lo que consume el frontend.
 
-### Configuración
+## Configuración por entorno
 
-- CORS habilitado para `http://localhost:4321` (configurable por entorno).
-- `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS` y `PUBLIC_API_URL` se leen de `.env`.
-- Migraciones generadas para `tags`, `projects`, `blog` y `work`.
+Todo se configura en el `.env` de la raíz. En local, Astro también lee ese archivo; en Docker Compose las variables se inyectan a los servicios. Si una variable de URL queda vacía, se calcula a partir de los puertos.
+
+| Variable | Uso |
+| --- | --- |
+| `BACKEND_PORT` / `FRONTEND_PORT` | Puertos internos y publicados para backend y frontend |
+| `HOST_BIND` | Interfaz del host donde se publican los puertos |
+| `FRONTEND_HOST` | Host donde escucha Astro (`0.0.0.0` para Docker) |
+| `SITE_URL` | URL pública del sitio para canonical, sitemap y RSS |
+| `PUBLIC_API_URL` | URL completa de la API; si está vacía usa `http://localhost:<BACKEND_PORT>/api` |
+| `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS` | Configuración de Django |
+| `CORS_ALLOWED_ORIGINS` | Orígenes permitidos; si está vacío usa `http://localhost:<FRONTEND_PORT>` |
+| `PUBLIC_SITE_TITLE`, `PUBLIC_SITE_DESCRIPTION`, `PUBLIC_SITE_AUTHOR` | Metadata del sitio |
+| `PUBLIC_EMAIL`, `PUBLIC_GITHUB_URL`, `PUBLIC_LINKEDIN_URL`, `PUBLIC_FACEBOOK_URL` y sus `*_USER`/`*_LABEL` | Datos de contacto y redes |
+| `PUBLIC_LOCATION`, `PUBLIC_PHONE` | Ubicación y teléfono mostrados en contacto |
 
 ## Cómo ejecutar
 
@@ -89,7 +105,6 @@ Las respuestas ya usan los nombres que consume el frontend: `title`, `summary`, 
 # Backend
 cd backend
 .venv/bin/python manage.py migrate
-.venv/bin/python manage.py seed
 .venv/bin/python manage.py runserver
 
 # Frontend (en otra terminal)
@@ -98,7 +113,7 @@ npm install
 npm run dev
 ```
 
-El backend queda en `http://localhost:8000` y el frontend en `http://localhost:4321`.
+El backend queda en `http://localhost:8000` y el frontend en `http://localhost:4321`. Si quieres datos de ejemplo, ejecuta manualmente `python backend/manage.py seed` (no es automático). Para generar el build (`npm run build`) necesitas Node 22.23.4 o superior y el backend en ejecución, porque Astro consulta la API durante el build.
 
 ### Docker
 
@@ -106,16 +121,35 @@ El backend queda en `http://localhost:8000` y el frontend en `http://localhost:4
 docker compose up --build
 ```
 
-Necesitas un archivo `.env` en la raíz (no se sube a git). Variables esperadas:
+Variables de `.env` de referencia:
 
 ```dotenv
+BACKEND_PORT=8000
+FRONTEND_PORT=4321
+HOST_BIND=0.0.0.0
+FRONTEND_HOST=0.0.0.0
+
 SECRET_KEY=django-insecure-dev-change-me
 DEBUG=1
 ALLOWED_HOSTS=localhost,127.0.0.1,0.0.0.0,backend
-CORS_ALLOWED_ORIGINS=http://localhost:4321
-PUBLIC_API_URL=http://localhost:8000/api
+CORS_ALLOWED_ORIGINS=
+
+SITE_URL=
+PUBLIC_API_URL=
+PUBLIC_SITE_TITLE=Reynaldo Manzanilla
+PUBLIC_SITE_DESCRIPTION=Desarrollador de inteligencia artificial y automatización. Agentes de IA, modelos de lenguaje y desarrollo full stack.
+PUBLIC_SITE_AUTHOR=Reynaldo Isai Manzanilla Arjona
+PUBLIC_EMAIL=reymanz7000@gmail.com
+PUBLIC_GITHUB_URL=https://github.com/Wooz27
+PUBLIC_GITHUB_USER=Wooz27
+PUBLIC_LINKEDIN_URL=
+PUBLIC_LINKEDIN_USER=
+PUBLIC_FACEBOOK_URL=
+PUBLIC_FACEBOOK_USER=
+PUBLIC_LOCATION=Tizimín, Yucatán, México
+PUBLIC_PHONE=+52 986 100 0223
 ```
 
 ## Estado del proyecto
 
-Proyecto en desarrollo activo. Aún faltan varios cambios, especialmente en el frontend (actualización de versiones, internacionalización, conexión con la API y limpieza), además de pulir el backend y añadir nuevas funcionalidades.
+En desarrollo activo. Los proyectos reales se darán de alta uno por uno en la base de datos; el CV se refleja en la experiencia y en `frontend/src/data/profile.json`. Quedan pendientes más contenidos, ajustes visuales y nuevas funcionalidades.

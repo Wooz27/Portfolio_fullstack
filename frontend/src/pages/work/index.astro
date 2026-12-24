@@ -1,56 +1,60 @@
 ---
-import { getCollection } from "astro:content"
 import PageLayout from "@layouts/PageLayout.astro"
 import TopLayout from "@layouts/TopLayout.astro"
 import BottomLayout from "@layouts/BottomLayout.astro"
-import { WORK } from "@consts"
-
-const collection = await getCollection("work")
-
-collection.sort((a, b) => new Date(b.data.dateStart).getTime() - new Date(a.data.dateStart).getTime())
+import { getWork } from "@lib/api"
+import { translate } from "@i18n"
+import { marked } from "marked"
 
 const work = await Promise.all(
-  collection.map(async (item) => {
-    const { Content } = await item.render()
-    return { ...item, Content }
-  })
+  (await getWork()).map(async (item) => ({
+    ...item,
+    html: await marked.parse(item.content ?? ""),
+  })),
 )
 
-function formatWorkDate(input: Date | string) {
-  if (typeof input === "string") return input
-
-  const month = input.toLocaleDateString("en-US", {
-    month: "short",
-  })
-
-  const year = new Date(input).getFullYear()
-  return `${month} ${year}`
+function formatWorkDate(input: string) {
+  if (!input || input === "Present") return input
+  const parsed = new Date(input)
+  if (Number.isNaN(parsed.getTime())) return input
+  const month = parsed.toLocaleDateString("en-US", { month: "short" })
+  return `${month} ${parsed.getFullYear()}`
 }
+
+const t = (key: string) => translate("en", key)
 ---
 
-<PageLayout title={WORK.TITLE} description={WORK.DESCRIPTION}>
+<PageLayout
+  title={t("page.work.title")}
+  description={t("page.work.description")}
+  titleKey="pageTitle.work"
+  descriptionKey="page.work.description"
+>
   <TopLayout>
-    <div class="animate page-heading">
-      {WORK.TITLE}
+    <div data-i18n="page.work.title" class="animate page-heading">
+      {t("page.work.title")}
     </div>
   </TopLayout>
   <BottomLayout>
     <ul>
-      { 
+      {
         work.map((entry) => (
           <li class="animate border-b border-black/10 dark:border-white/25 mt-4 py-8 first-of-type:mt-0 first-of-type:pt-0 last-of-type:border-none">
-            <div class="text-sm uppercase mb-4">
-              {formatWorkDate(entry.data.dateStart)} - {formatWorkDate(entry.data.dateEnd)}
+            <div
+              class="text-sm uppercase mb-4"
+              data-work-range
+              data-start={entry.dateStart}
+              data-end={entry.dateEnd}
+            >
+              {formatWorkDate(entry.dateStart)} - {formatWorkDate(entry.dateEnd)}
             </div>
             <div class="text-black dark:text-white font-semibold">
-              {entry.data.company}
+              {entry.company}
             </div>
             <div class="text-sm font-semibold">
-              {entry.data.role}
+              {entry.role}
             </div>
-            <article class="prose dark:prose-invert">
-              <entry.Content />
-            </article>
+            <article class="prose dark:prose-invert" set:html={entry.html} />
           </li>
         ))
       }

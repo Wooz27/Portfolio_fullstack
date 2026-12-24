@@ -1,5 +1,5 @@
 {
-  "name": "astro-sphere",
+  "name": "portfolio-frontend",
   "type": "module",
   "version": "1.0.0",
   "scripts": {
@@ -8,26 +8,26 @@
     "start": "astro dev",
     "build": "astro check && astro build",
     "preview": "astro preview",
-    "preview:network": "astro dev --host",
+    "preview:network": "astro preview --host",
     "astro": "astro",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+    "sync": "astro sync"
   },
   "dependencies": {
-    "@astrojs/check": "^0.5.6",
-    "@astrojs/mdx": "^2.1.1",
-    "@astrojs/rss": "^4.0.5",
-    "@astrojs/sitemap": "^3.1.1",
-    "@astrojs/solid-js": "^4.0.1",
-    "@astrojs/tailwind": "^5.1.0",
-    "@tailwindcss/typography": "^0.5.10",
-    "astro": "^4.4.13",
-    "clsx": "^2.1.0",
-    "fuse.js": "^7.0.0",
-    "sharp": "^0.33.2",
-    "solid-js": "^1.8.15",
-    "tailwind-merge": "^2.2.1",
-    "tailwindcss": "^3.4.1",
-    "typescript": "^5.3.3"
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/mdx": "^8.2.1",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@astrojs/solid-js": "^7.1.6",
+    "@tailwindcss/typography": "^0.5.20",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.3",
+    "clsx": "^2.1.1",
+    "fuse.js": "^7.5.0",
+    "marked": "^18.4.4",
+    "sharp": "^0.35.6",
+    "solid-js": "^1.9.21",
+    "tailwind-merge": "^3.7.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3"
   }
 }

@@ -1,35 +1,62 @@
 ---
-import { type CollectionEntry, getCollection } from "astro:content"
 import PageLayout from "@layouts/PageLayout.astro"
 import TopLayout from "@layouts/TopLayout.astro"
 import BottomLayout from "@layouts/BottomLayout.astro"
 import ArticleTopLayout from "@layouts/ArticleTopLayout.astro"
 import ArticleBottomLayout from "@layouts/ArticleBottomLayout.astro"
+import { getProject, getProjects, projectToEntry, sortEntriesByDate, type ProjectListItem } from "@lib/api"
+import { marked } from "marked"
 
-// Create the static projects pages
 export async function getStaticPaths() {
-	const projects = await getCollection("projects")
-	return projects.map((project) => ({
-		params: { slug: project.slug },
-		props: project,
-	}))
+  const projects = await getProjects()
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }))
 }
 
-// Get the requested project
-type Props = CollectionEntry<"projects">
-const project = Astro.props
-const { title, summary } = project.data
+type Props = {
+  project: ProjectListItem
+}
+
+const { project } = Astro.props
+const detail = await getProject(project.slug)
+const entries = sortEntriesByDate((await getProjects()).map(projectToEntry))
+const index = entries.findIndex((entry) => entry.slug === detail.slug)
+const prevEntry = entries[(index - 1 + entries.length) % entries.length] ?? null
+const nextEntry = entries[(index + 1) % entries.length] ?? null
+const toNav = (entry: typeof prevEntry) =>
+  entry
+    ? { collection: entry.collection, slug: entry.slug, title: entry.data.title }
+    : null
+
+const contentHtml = await marked.parse(detail.content ?? "")
 ---
 
-<PageLayout title={title} description={summary}>
+<PageLayout title={detail.title} description={detail.summary}>
   <TopLayout>
     <div class="animate">
-      <ArticleTopLayout entry={project} />
+      <ArticleTopLayout
+        collection="projects"
+        title={detail.title}
+        summary={detail.summary}
+        date={detail.date}
+        contentHtml={contentHtml}
+        tags={detail.tags}
+        stack={detail.stack}
+        demoUrl={detail.demoUrl}
+        repoUrl={detail.repoUrl}
+      />
     </div>
   </TopLayout>
   <BottomLayout>
     <div class="animate">
-      <ArticleBottomLayout entry={project} />
+      <ArticleBottomLayout
+        contentHtml={contentHtml}
+        images={detail.images}
+        prev={toNav(prevEntry)}
+        next={toNav(nextEntry)}
+      />
     </div>
   </BottomLayout>
 </PageLayout>

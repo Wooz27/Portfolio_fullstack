@@ -4,21 +4,48 @@ import BaseHead from "@components/BaseHead.astro"
 import Header from "@components/Header.astro"
 import Footer from "@components/Footer.astro"
 import Drawer from "@components/Drawer.astro"
-const { title, description } = Astro.props
 import { SITE } from "@consts"
+import { dictionaries } from "@i18n"
+
+interface Props {
+  title: string
+  description: string
+  titleKey?: string
+  descriptionKey?: string
+}
+
+const { title, description, titleKey, descriptionKey } = Astro.props
+const rawTitle = titleKey
+  ? (dictionaries.en[titleKey] ?? `${title} | ${SITE.TITLE}`)
+  : `${title} | ${SITE.TITLE}`
+const pageTitle = rawTitle.replaceAll("{site}", SITE.TITLE)
+const pageDescription = descriptionKey
+  ? (dictionaries.en[descriptionKey] ?? description).replaceAll("{site}", SITE.TITLE)
+  : description
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
-    <BaseHead title={`${title} | ${SITE.TITLE}`} description={description} />
+    <BaseHead
+      title={pageTitle}
+      description={pageDescription}
+      titleKey={titleKey}
+      descriptionKey={descriptionKey}
+    />
   </head>
-  <body>
+  <body data-site-title={SITE.TITLE}>
     <Header />
     <Drawer />
     <main>
       <slot />
     </main>
     <Footer />
+    <script
+      type="application/json"
+      id="i18n-data"
+      set:html={JSON.stringify(dictionaries)}
+    ></script>
+    <script is:inline src="/js/i18n.js"></script>
   </body>
 </html>

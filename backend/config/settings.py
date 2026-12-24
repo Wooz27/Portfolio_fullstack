@@ -42,13 +42,16 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
+_cors_origins = os.environ.get("CORS_ALLOWED_ORIGINS", "").strip()
 CORS_ALLOWED_ORIGINS = [
     origin.strip()
-    for origin in os.environ.get(
-        "CORS_ALLOWED_ORIGINS", "http://localhost:4321"
-    ).split(",")
+    for origin in _cors_origins.split(",")
     if origin.strip()
 ]
+if not CORS_ALLOWED_ORIGINS:
+    CORS_ALLOWED_ORIGINS = [
+        f"http://localhost:{os.environ.get('FRONTEND_PORT', '4321')}"
+    ]
 
 ROOT_URLCONF = "config.urls"
 

@@ -1,0 +1,103 @@
+{
+  "name": "Reynaldo Isai Manzanilla Arjona",
+  "shortName": "Reynaldo Manzanilla",
+  "email": "reymanz7000@gmail.com",
+  "phone": "+52 986 100 0223",
+  "location": {
+    "es": "Tizimín, Yucatán, México",
+    "en": "Tizimín, Yucatán, Mexico"
+  },
+  "role": {
+    "es": "Desarrollador de inteligencia artificial y automatización",
+    "en": "AI and automation developer"
+  },
+  "summary": {
+    "es": "Desarrollo agentes de IA y despliego modelos de lenguaje en Linux. Como desarrollador freelance, he entregado varios proyectos de software para negocios locales.",
+    "en": "I build AI agents and deploy language models on Linux. As a freelance developer, I have delivered several software projects for local businesses."
+  },
+  "about": {
+    "es": [
+      "Me llamo Reynaldo Isai Manzanilla Arjona. Desarrollo agentes de inteligencia artificial y despliego modelos de lenguaje en Linux.",
+      "Como desarrollador freelance he entregado proyectos de software para negocios locales: aplicaciones de reservas, paneles de control y automatización de reportes.",
+      "Uso LangChain, LangGraph y llama.cpp. También integro APIs de OpenAI, Anthropic y Google, APIs REST y flujos de n8n."
+    ],
+    "en": [
+      "My name is Reynaldo Isai Manzanilla Arjona. I build AI agents and deploy language models on Linux.",
+      "As a freelance developer, I have delivered software projects for local businesses: reservation applications, control panels and report automation.",
+      "I use LangChain, LangGraph and llama.cpp. I also integrate OpenAI, Anthropic and Google APIs, REST APIs and n8n workflows."
+    ]
+  },
+  "skills": [
+    {
+      "id": "generative-ai",
+      "title": {
+        "es": "IA generativa",
+        "en": "Generative AI"
+      },
+      "items": [
+        { "es": "LangChain", "en": "LangChain" },
+        { "es": "LangGraph", "en": "LangGraph" },
+        { "es": "llama.cpp", "en": "llama.cpp" },
+        { "es": "Inferencia local de LLM", "en": "Local LLM inference" }
+      ]
+    },
+    {
+      "id": "integrations",
+      "title": {
+        "es": "Integraciones",
+        "en": "Integrations"
+      },
+      "items": [
+        { "es": "APIs de OpenAI", "en": "OpenAI APIs" },
+        { "es": "Anthropic (Claude)", "en": "Anthropic (Claude)" },
+        { "es": "Google (Gemini)", "en": "Google (Gemini)" },
+        { "es": "APIs REST", "en": "REST APIs" },
+        { "es": "n8n", "en": "n8n" }
+      ]
+    },
+    {
+      "id": "infrastructure",
+      "title": {
+        "es": "Infraestructura",
+        "en": "Infrastructure"
+      },
+      "items": [
+        { "es": "Ubuntu Server", "en": "Ubuntu Server" },
+        { "es": "Docker", "en": "Docker" },
+        { "es": "Dokploy", "en": "Dokploy" },
+        { "es": "Nginx", "en": "Nginx" },
+        { "es": "DNS", "en": "DNS" },
+        { "es": "GPU NVIDIA", "en": "NVIDIA GPUs" }
+      ]
+    },
+    {
+      "id": "development-data",
+      "title": {
+        "es": "Desarrollo y datos",
+        "en": "Development and data"
+      },
+      "items": [
+        { "es": "Python", "en": "Python" },
+        { "es": "FastAPI", "en": "FastAPI" },
+        { "es": "Django", "en": "Django" },
+        { "es": "SQL", "en": "SQL" },
+        { "es": "pandas", "en": "pandas" },
+        { "es": "JavaScript", "en": "JavaScript" },
+        { "es": "Bash", "en": "Bash" },
+        { "es": "Git", "en": "Git" }
+      ]
+    }
+  ],
+  "infrastructure": {
+    "es": "Ejecuto modelos de código abierto con llama.cpp y dos GPU NVIDIA Tesla P100. Despliego agentes y servicios en Ubuntu Server con Docker y Dokploy. Configuro el proxy inverso con Nginx y gestiono DNS y respaldos.",
+    "en": "I run open-source models with llama.cpp and two NVIDIA Tesla P100 GPUs. I deploy agents and services on Ubuntu Server with Docker and Dokploy. I configure the reverse proxy with Nginx and manage DNS and backups."
+  },
+  "education": {
+    "es": "Ingeniería en Datos e Inteligencia Artificial, Universidad IEU (2024 a 2027, previsto). Actualmente en noveno semestre.",
+    "en": "Data and Artificial Intelligence Engineering, Universidad IEU (2024 to 2027, expected). Currently in the ninth semester."
+  },
+  "languages": {
+    "es": "Español nativo. Inglés A2 con lectura de documentación técnica.",
+    "en": "Native Spanish. English A2; I read technical documentation."
+  }
+}

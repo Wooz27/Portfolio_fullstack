@@ -1,5 +1,7 @@
 FROM node:22-bookworm-slim
 
+ARG FRONTEND_PORT=4321
+
 WORKDIR /app
 
 COPY package*.json ./
@@ -7,6 +9,7 @@ RUN npm ci
 
 COPY . .
 
-EXPOSE 4321
+ENV FRONTEND_PORT=${FRONTEND_PORT}
+EXPOSE ${FRONTEND_PORT}
 
-CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
+CMD ["npm", "run", "dev"]
