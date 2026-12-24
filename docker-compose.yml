@@ -18,6 +18,12 @@ services:
       - ./frontend/public/cv:/app/cv:ro
     depends_on:
       - redis
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/projects/', timeout=3)\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
 
   frontend:
     build:
@@ -45,7 +51,8 @@ services:
       INTERNAL_API_URL: http://backend:8000/api
       PUBLIC_API_URL: ${PUBLIC_API_URL:-/api}
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
 
   gateway:
     image: docker.io/library/nginx:alpine
@@ -56,5 +63,7 @@ services:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
       - ./backend/media:/srv/media:ro
     depends_on:
-      - backend
-      - frontend
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_started

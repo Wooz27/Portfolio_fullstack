@@ -7,12 +7,16 @@ type Source = {
   url: string
 }
 
+type StatusPhase = "analyzing" | "searching" | "tool" | "reading" | "summarizing"
+
 type ChatMessage = {
   id: string
   role: "user" | "assistant"
   content: string
   sources?: Source[]
   streaming?: boolean
+  statusPhase?: StatusPhase
+  statusText?: string
   error?: boolean
 }
 
@@ -136,7 +140,14 @@ export default function BlogAssistant(props: Props) {
       if (tid) sessionStorage.setItem(STORAGE_THREAD_KEY, tid)
       sessionStorage.setItem(
         STORAGE_MESSAGES_KEY,
-        JSON.stringify(list.slice(-30).map((m) => ({ ...m, streaming: false }))),
+        JSON.stringify(
+          list.slice(-30).map((m) => ({
+            ...m,
+            streaming: false,
+            statusPhase: undefined,
+            statusText: undefined,
+          })),
+        ),
       )
     } catch {
       // Ignore storage quota issues
@@ -189,6 +200,8 @@ export default function BlogAssistant(props: Props) {
       role: "assistant",
       content: "",
       streaming: true,
+      statusPhase: "analyzing",
+      statusText: t("assistant.statusAnalyzing"),
     }
     setMessages((prev) => [...prev, userMsg, assistantPlaceholder])
     setLoading(true)
@@ -271,10 +284,19 @@ export default function BlogAssistant(props: Props) {
 
           if (eventName === "meta" && payload?.thread_id) {
             setThreadId(String(payload.thread_id))
+          } else if (eventName === "status" && typeof payload?.text === "string") {
+            updateAssistant((m) => ({
+              ...m,
+              statusPhase: (payload.phase as StatusPhase) || m.statusPhase,
+              statusText: payload.text,
+            }))
+            queueMicrotask(scrollToBottom)
           } else if (eventName === "token" && typeof payload?.text === "string") {
             updateAssistant((m) => ({
               ...m,
               content: m.content + payload.text,
+              statusText: undefined,
+              statusPhase: undefined,
             }))
             queueMicrotask(scrollToBottom)
           } else if (eventName === "done") {
@@ -282,6 +304,8 @@ export default function BlogAssistant(props: Props) {
             updateAssistant((m) => ({
               ...m,
               streaming: false,
+              statusText: undefined,
+              statusPhase: undefined,
               sources: Array.isArray(payload?.sources) ? payload.sources : m.sources,
             }))
           } else if (eventName === "error") {
@@ -289,6 +313,8 @@ export default function BlogAssistant(props: Props) {
               ...m,
               content: payload?.detail || t("assistant.errorNetwork"),
               streaming: false,
+              statusText: undefined,
+              statusPhase: undefined,
               error: true,
             }))
           }
@@ -320,12 +346,20 @@ export default function BlogAssistant(props: Props) {
   }
 
   return (
-    <div class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
+    <>
       <Show when={open()}>
-        <section
-          aria-label={t("assistant.title")}
-          class="flex w-[calc(100vw-2.5rem)] sm:w-[380px] max-h-[72vh] flex-col overflow-hidden rounded-xl border border-black/15 dark:border-white/20 bg-white dark:bg-neutral-950 text-black/85 dark:text-white/85 shadow-2xl"
-        >
+        <div
+          aria-hidden="true"
+          onClick={() => setOpen(false)}
+          class="fixed inset-0 z-40 bg-black/45 backdrop-blur-[1px] sm:hidden"
+        />
+      </Show>
+      <div class="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-50 flex flex-col items-end gap-3">
+        <Show when={open()}>
+          <section
+            aria-label={t("assistant.title")}
+            class="fixed inset-x-2 bottom-2 top-14 sm:static sm:inset-auto flex w-auto sm:w-[400px] sm:h-[580px] sm:max-h-[calc(100dvh-7rem)] flex-col overflow-hidden rounded-2xl sm:rounded-xl border border-black/15 dark:border-white/20 bg-white dark:bg-neutral-950 text-black/85 dark:text-white/85 shadow-2xl"
+          >
           <div class="flex items-center justify-between gap-2 border-b border-black/10 dark:border-white/15 px-4 py-3">
             <div class="flex items-center gap-2.5 min-w-0">
               <img
@@ -394,7 +428,7 @@ export default function BlogAssistant(props: Props) {
 
           <div
             ref={scrollRef}
-            class="flex-1 overflow-y-auto px-4 py-3 space-y-3 min-h-[240px]"
+            class="flex-1 overflow-y-auto overscroll-contain px-4 py-3.5 space-y-3"
           >
             <Show
               when={messages().length > 0}
@@ -440,8 +474,75 @@ export default function BlogAssistant(props: Props) {
                       <Show
                         when={msg.content.length > 0}
                         fallback={
-                          <span class="text-xs opacity-70">
-                            {t("assistant.thinking")}
+                          <span
+                            role="status"
+                            aria-live="polite"
+                            class="inline-flex items-center gap-2 text-xs text-black/75 dark:text-white/80"
+                          >
+                            <Show
+                              when={msg.statusPhase === "searching"}
+                              fallback={
+                                <Show
+                                  when={msg.statusPhase === "reading"}
+                                  fallback={
+                                    <Show
+                                      when={msg.statusPhase === "tool" || msg.statusPhase === "summarizing"}
+                                      fallback={
+                                        <span
+                                          aria-hidden="true"
+                                          class="size-2 rounded-full bg-current opacity-70 animate-pulse"
+                                        />
+                                      }
+                                    >
+                                      <svg
+                                        aria-hidden="true"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        class="size-3.5 shrink-0 animate-pulse"
+                                      >
+                                        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+                                      </svg>
+                                    </Show>
+                                  }
+                                >
+                                  <svg
+                                    aria-hidden="true"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    class="size-3.5 shrink-0 animate-pulse"
+                                  >
+                                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                                  </svg>
+                                </Show>
+                              }
+                            >
+                              <svg
+                                aria-hidden="true"
+                                xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                class="size-3.5 shrink-0 animate-pulse"
+                              >
+                                <circle cx="11" cy="11" r="8" />
+                                <path d="m21 21-4.3-4.3" />
+                              </svg>
+                            </Show>
+                            <span>{msg.statusText || t("assistant.statusAnalyzing")}</span>
                           </span>
                         }
                       >
@@ -461,7 +562,7 @@ export default function BlogAssistant(props: Props) {
                           }
                         </For>
                       </Show>
-                      <Show when={msg.streaming}>
+                      <Show when={msg.streaming && msg.content.length > 0}>
                         <span
                           aria-hidden="true"
                           class="ml-0.5 inline-block h-3.5 w-1.5 align-middle bg-current opacity-75 animate-pulse"
@@ -496,7 +597,7 @@ export default function BlogAssistant(props: Props) {
 
           <form
             onSubmit={onSubmit}
-            class="flex items-center gap-2 border-t border-black/10 dark:border-white/15 p-3"
+            class="flex items-center gap-2 border-t border-black/10 dark:border-white/15 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
           >
             <input
               ref={inputRef}
@@ -506,13 +607,13 @@ export default function BlogAssistant(props: Props) {
               disabled={loading()}
               onInput={(e) => setInput(e.currentTarget.value)}
               placeholder={t("assistant.placeholder")}
-              class="flex-1 min-w-0 rounded-lg border border-black/15 dark:border-white/20 bg-transparent px-3 py-2 text-sm text-black dark:text-white placeholder:text-black/50 dark:placeholder:text-white/50 focus:outline-none focus:border-black dark:focus:border-white disabled:opacity-60"
+              class="flex-1 min-w-0 rounded-lg border border-black/15 dark:border-white/20 bg-transparent px-3 py-2.5 sm:py-2 text-base sm:text-sm text-black dark:text-white placeholder:text-black/50 dark:placeholder:text-white/50 focus:outline-none focus:border-black dark:focus:border-white disabled:opacity-60"
             />
             <button
               type="submit"
               disabled={loading() || input().trim().length === 0}
               aria-label={t("assistant.sendAria")}
-              class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-black dark:bg-white text-white dark:text-black hover:opacity-85 disabled:opacity-40 transition-opacity"
+              class="flex size-10 sm:size-9 shrink-0 items-center justify-center rounded-lg bg-black dark:bg-white text-white dark:text-black hover:opacity-85 disabled:opacity-40 transition-opacity"
             >
               <svg
                 aria-hidden="true"
@@ -538,7 +639,8 @@ export default function BlogAssistant(props: Props) {
         onClick={toggleOpen}
         aria-expanded={open()}
         aria-label={open() ? t("assistant.closeAria") : t("assistant.openAria")}
-        class="group flex size-13 items-center justify-center rounded-full border border-black/20 dark:border-white/25 bg-black dark:bg-white text-white dark:text-black shadow-lg hover:scale-105 transition-transform duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
+        classList={{ "hidden sm:flex": open(), flex: !open() }}
+        class="group size-13 items-center justify-center rounded-full border border-black/20 dark:border-white/25 bg-black dark:bg-white text-white dark:text-black shadow-lg hover:scale-105 transition-transform duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
       >
         <Show
           when={open()}
@@ -575,5 +677,6 @@ export default function BlogAssistant(props: Props) {
         </Show>
       </button>
     </div>
+    </>
   )
 }
