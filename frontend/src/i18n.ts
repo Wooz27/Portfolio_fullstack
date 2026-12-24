@@ -103,6 +103,24 @@ const en: Record<string, string> = {
   "legal.description": "{title} for {site}. {role}.",
 
   "work.present": "Present",
+
+  "assistant.openAria": "Open chat with Lila",
+  "assistant.closeAria": "Close chat with Lila",
+  "assistant.resetAria": "Start a new conversation",
+  "assistant.title": "Lila",
+  "assistant.subtitle": "Blog and resume assistant",
+  "assistant.welcome": "Hi, I'm Lila. Ask me about Reynaldo's blog articles, technical experience, stack, or CV.",
+  "assistant.placeholder": "Ask Lila about the blog or CV...",
+  "assistant.sendAria": "Send message",
+  "assistant.sources": "Sources",
+  "assistant.thinking": "Thinking...",
+  "assistant.errorNetwork": "Could not reach the assistant right now. Try again in a moment.",
+  "assistant.promptIndex1": "What topics does this blog cover?",
+  "assistant.promptIndex2": "What is Reynaldo's experience with AI?",
+  "assistant.promptIndex3": "What backend and infra stack does he use?",
+  "assistant.promptPost1": "Summarize this article",
+  "assistant.promptPost2": "What stack is used in this post?",
+  "assistant.promptPost3": "How does this relate to Reynaldo's experience?",
 }
 
 const es: Record<string, string> = {
@@ -206,6 +224,24 @@ const es: Record<string, string> = {
   "legal.description": "{title} de {site}. {role}.",
 
   "work.present": "Presente",
+
+  "assistant.openAria": "Abrir chat con Lila",
+  "assistant.closeAria": "Cerrar chat con Lila",
+  "assistant.resetAria": "Iniciar nueva conversación",
+  "assistant.title": "Lila",
+  "assistant.subtitle": "Asistente del blog y CV",
+  "assistant.welcome": "Hola, soy Lila. Pregúntame sobre los artículos del blog, la experiencia técnica, el stack o el CV de Reynaldo.",
+  "assistant.placeholder": "Pregúntale a Lila sobre el blog o el CV...",
+  "assistant.sendAria": "Enviar mensaje",
+  "assistant.sources": "Fuentes",
+  "assistant.thinking": "Pensando...",
+  "assistant.errorNetwork": "No se pudo conectar con el asistente ahora mismo. Intenta de nuevo.",
+  "assistant.promptIndex1": "¿Qué temas cubre este blog?",
+  "assistant.promptIndex2": "¿Qué experiencia tiene Reynaldo con IA?",
+  "assistant.promptIndex3": "¿Qué stack e infraestructura maneja?",
+  "assistant.promptPost1": "Resume este artículo",
+  "assistant.promptPost2": "¿Qué stack se usa en este post?",
+  "assistant.promptPost3": "¿Qué experiencia tiene Reynaldo con esto?",
 }
 
 function addProfileKeys(dict: Record<string, string>, lang: Lang) {

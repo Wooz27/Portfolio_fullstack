@@ -4,17 +4,18 @@ import TopLayout from "@layouts/TopLayout.astro"
 import BottomLayout from "@layouts/BottomLayout.astro"
 import ArticleTopLayout from "@layouts/ArticleTopLayout.astro"
 import ArticleBottomLayout from "@layouts/ArticleBottomLayout.astro"
-import { getProject, getProjects, pickLocalized, projectToEntry, resolveMediaUrl, sortEntriesByDate, uniqueStrings } from "@lib/api"
+import { getProject, getProjects, pickLocalized, projectToEntry, resolveMediaUrl, sortEntriesByDate, uniqueStrings, type ProjectDetail } from "@lib/api"
 import { type Lang } from "@i18n"
 import { marked } from "marked"
 
 interface Props {
   lang: Lang
   slug: string
+  detail?: ProjectDetail
 }
 
-const { lang, slug } = Astro.props
-const detail = await getProject(slug)
+const { lang, slug, detail: providedDetail } = Astro.props
+const detail = providedDetail ?? (await getProject(slug))
 const images = detail.images.map((image) => ({
   ...image,
   file: resolveMediaUrl(image.file),

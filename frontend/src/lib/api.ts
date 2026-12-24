@@ -1,15 +1,39 @@
 import type { Lang } from "@i18n"
 
-const explicitApiUrl = (import.meta.env.PUBLIC_API_URL || "").trim()
-const backendPort = import.meta.env.PUBLIC_BACKEND_PORT || "8000"
+const runtimeEnv =
+  typeof process !== "undefined" && process.env ? process.env : {}
+
+const internalApiUrl = (
+  runtimeEnv.INTERNAL_API_URL ||
+  import.meta.env.INTERNAL_API_URL ||
+  ""
+).trim()
+const publicApiUrl = (
+  runtimeEnv.PUBLIC_API_URL ||
+  import.meta.env.PUBLIC_API_URL ||
+  ""
+).trim()
+const backendPort =
+  runtimeEnv.PUBLIC_BACKEND_PORT ||
+  runtimeEnv.BACKEND_PORT ||
+  import.meta.env.PUBLIC_BACKEND_PORT ||
+  "8000"
+
+const isAbsoluteUrl = (val: string) => /^https?:\/\//i.test(val)
 
 export const API_URL = (
-  explicitApiUrl || `http://localhost:${backendPort}/api`
+  internalApiUrl ||
+  (isAbsoluteUrl(publicApiUrl) ? publicApiUrl : "") ||
+  `http://localhost:${backendPort}/api`
 ).replace(/\/+$/, "")
 
+const useRelativeMedia = publicApiUrl.startsWith("/")
+
 const mediaOrigin = (() => {
+  if (useRelativeMedia) return "/"
+  const source = isAbsoluteUrl(publicApiUrl) ? publicApiUrl : API_URL
   try {
-    return `${new URL(API_URL).origin}/`
+    return `${new URL(source).origin}/`
   } catch {
     return "/"
   }
@@ -18,16 +42,27 @@ const mediaOrigin = (() => {
 export function resolveMediaUrl(file: string): string {
   if (!file) return file
   try {
-    const parsed = new URL(file, mediaOrigin)
+    const parsed = new URL(file, mediaOrigin === "/" ? "http://localhost/" : mediaOrigin)
     const marker = "/media/"
     const index = parsed.pathname.indexOf(marker)
     if (index !== -1) {
-      return `${mediaOrigin}${parsed.pathname.slice(index + 1)}${parsed.search}`
+      const relative = `${parsed.pathname.slice(index)}${parsed.search}`
+      return useRelativeMedia ? relative : `${mediaOrigin}${relative.slice(1)}`
     }
-    if (file.startsWith("/media/")) return `${mediaOrigin}${file.slice(1)}`
+    if (file.startsWith("/media/")) {
+      return useRelativeMedia ? file : `${mediaOrigin}${file.slice(1)}`
+    }
     return file
   } catch {
     return file
+  }
+}
+
+export class ApiError extends Error {
+  status: number
+  constructor(status: number, path: string) {
+    super(`API request failed (${status}) for ${path}`)
+    this.status = status
   }
 }
 
@@ -93,7 +128,7 @@ async function request<T>(path: string): Promise<T> {
     headers: { Accept: "application/json" },
   })
   if (!response.ok) {
-    throw new Error(`API request failed (${response.status}) for ${path}`)
+    throw new ApiError(response.status, path)
   }
   return (await response.json()) as T
 }

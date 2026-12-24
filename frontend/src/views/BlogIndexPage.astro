@@ -3,6 +3,7 @@ import PageLayout from "@layouts/PageLayout.astro"
 import TopLayout from "@layouts/TopLayout.astro"
 import BottomLayout from "@layouts/BottomLayout.astro"
 import SearchCollection from "@components/SearchCollection"
+import BlogAssistant from "@components/BlogAssistant"
 import { getPosts, postToEntry, sortEntriesByDate } from "@lib/api"
 import { translate, type Lang } from "@i18n"
 
@@ -52,4 +53,5 @@ const estimated_initial_size =
       />
     </div>
   </BottomLayout>
+  <BlogAssistant client:idle lang={lang} />
 </PageLayout>

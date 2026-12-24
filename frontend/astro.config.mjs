@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url"
 import { defineConfig } from "astro/config"
 import { loadEnv } from "vite"
 import mdx from "@astrojs/mdx"
+import node from "@astrojs/node"
 import sitemap from "@astrojs/sitemap"
 import solidJs from "@astrojs/solid-js"
 import tailwindcss from "@tailwindcss/vite"
@@ -16,7 +17,7 @@ const frontendPort = Number(
 )
 const frontendHost =
   process.env.FRONTEND_HOST || fileEnv.FRONTEND_HOST || "0.0.0.0"
-const defaultSiteUrl = "https://wooz27.github.io"
+const defaultSiteUrl = "https://portfolio.casatos.online"
 const siteUrl =
   process.env.SITE_URL ||
   fileEnv.SITE_URL ||
@@ -27,6 +28,8 @@ const siteUrl =
 // https://astro.build/config
 export default defineConfig({
   site: siteUrl,
+  output: "server",
+  adapter: node({ mode: "standalone" }),
   redirects: {
     "/experience": "/work/",
     "/es/experience": "/es/work/",

@@ -3,7 +3,11 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 import type { Lang } from "@i18n"
 
-const cvDir = fileURLToPath(new URL("../../public/cv/", import.meta.url))
+const candidateDirs = [
+  fileURLToPath(new URL("../../public/cv/", import.meta.url)),
+  path.resolve(process.cwd(), "dist/client/cv"),
+  path.resolve(process.cwd(), "public/cv"),
+]
 
 const candidates: Record<Lang, string[]> = {
   en: ["reynaldo-manzanilla-cv-en.pdf", "reynaldo-manzanilla-cv-es.pdf"],
@@ -12,7 +16,11 @@ const candidates: Record<Lang, string[]> = {
 
 export function cvHref(lang: Lang): string {
   for (const file of candidates[lang]) {
-    if (existsSync(path.join(cvDir, file))) return `/cv/${file}`
+    for (const dir of candidateDirs) {
+      if (existsSync(path.join(dir, file))) return `/cv/${file}`
+    }
   }
-  return "/cv/reynaldo-manzanilla-cv-es.pdf"
+  return lang === "en"
+    ? "/cv/reynaldo-manzanilla-cv-en.pdf"
+    : "/cv/reynaldo-manzanilla-cv-es.pdf"
 }

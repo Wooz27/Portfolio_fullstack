@@ -1,40 +1,56 @@
 services:
+  redis:
+    image: docker.io/library/redis:8-alpine
+    restart: unless-stopped
+    command: redis-server --maxmemory 128mb --maxmemory-policy allkeys-lru
+
   backend:
     build: ./backend
+    restart: unless-stopped
     env_file: .env
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      RAG_CV_DIR: /app/cv
     volumes:
-      - ./backend:/app
-    ports:
-      - "${HOST_BIND:-127.0.0.1}:${BACKEND_PORT:-8000}:${BACKEND_PORT:-8000}"
-    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:${BACKEND_PORT:-8000}"
+      - ./backend/db.sqlite3:/app/db.sqlite3
+      - ./backend/media:/app/media
+      - ./frontend/public/cv:/app/cv:ro
+    depends_on:
+      - redis
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        SITE_URL: ${SITE_URL:-https://portfolio.casatos.online}
+        PUBLIC_API_URL: ${PUBLIC_API_URL:-/api}
+        PUBLIC_SITE_TITLE: ${PUBLIC_SITE_TITLE:-Reynaldo Manzanilla}
+        PUBLIC_SITE_AUTHOR: ${PUBLIC_SITE_AUTHOR:-Reynaldo Manzanilla}
+        PUBLIC_EMAIL: ${PUBLIC_EMAIL:-reymanz7000@gmail.com}
+        PUBLIC_GITHUB_URL: ${PUBLIC_GITHUB_URL:-https://github.com/Wooz27}
+        PUBLIC_GITHUB_USER: ${PUBLIC_GITHUB_USER:-Wooz27}
+        PUBLIC_LINKEDIN_URL: ${PUBLIC_LINKEDIN_URL:-}
+        PUBLIC_LINKEDIN_USER: ${PUBLIC_LINKEDIN_USER:-}
+        PUBLIC_LOCATION: ${PUBLIC_LOCATION:-Tizimín, Yucatán, México}
+        PUBLIC_PHONE: ${PUBLIC_PHONE:-+52 986 100 0223}
+    restart: unless-stopped
     environment:
-      FRONTEND_PORT: ${FRONTEND_PORT:-4321}
-      FRONTEND_HOST: ${FRONTEND_HOST:-0.0.0.0}
-      SITE_URL: ${SITE_URL:-}
-      PUBLIC_API_URL: ${PUBLIC_API_URL:-}
-      PUBLIC_BACKEND_PORT: ${BACKEND_PORT:-8000}
-      PUBLIC_BRAND_LABEL: ${PUBLIC_BRAND_LABEL:-}
-      PUBLIC_SITE_TITLE: ${PUBLIC_SITE_TITLE:-}
-      PUBLIC_SITE_DESCRIPTION: ${PUBLIC_SITE_DESCRIPTION:-}
-      PUBLIC_SITE_AUTHOR: ${PUBLIC_SITE_AUTHOR:-}
-      PUBLIC_EMAIL: ${PUBLIC_EMAIL:-}
-      PUBLIC_EMAIL_LABEL: ${PUBLIC_EMAIL_LABEL:-}
-      PUBLIC_GITHUB_URL: ${PUBLIC_GITHUB_URL:-}
-      PUBLIC_GITHUB_USER: ${PUBLIC_GITHUB_USER:-}
-      PUBLIC_LINKEDIN_URL: ${PUBLIC_LINKEDIN_URL:-}
-      PUBLIC_LINKEDIN_USER: ${PUBLIC_LINKEDIN_USER:-}
-      PUBLIC_FACEBOOK_URL: ${PUBLIC_FACEBOOK_URL:-}
-      PUBLIC_FACEBOOK_USER: ${PUBLIC_FACEBOOK_USER:-}
-      PUBLIC_LOCATION: ${PUBLIC_LOCATION:-}
-      PUBLIC_PHONE: ${PUBLIC_PHONE:-}
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
-    ports:
-      - "${HOST_BIND:-127.0.0.1}:${FRONTEND_PORT:-4321}:${FRONTEND_PORT:-4321}"
+      HOST: 0.0.0.0
+      PORT: 4321
+      SITE_URL: ${SITE_URL:-https://portfolio.casatos.online}
+      INTERNAL_API_URL: http://backend:8000/api
+      PUBLIC_API_URL: ${PUBLIC_API_URL:-/api}
     depends_on:
       - backend
-    command: sh -c "npm run dev"
+
+  gateway:
+    image: docker.io/library/nginx:alpine
+    restart: unless-stopped
+    ports:
+      - "${HOST_BIND:-127.0.0.1}:${GATEWAY_PORT:-8080}:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./backend/media:/srv/media:ro
+    depends_on:
+      - backend
+      - frontend

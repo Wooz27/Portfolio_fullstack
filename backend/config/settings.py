@@ -3,6 +3,19 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Load root .env automatically in local dev (fills missing or empty env vars)
+_root_env = BASE_DIR.parent / ".env"
+if _root_env.exists():
+    for _raw_line in _root_env.read_text(encoding="utf-8").splitlines():
+        _line = _raw_line.strip()
+        if not _line or _line.startswith("#") or "=" not in _line:
+            continue
+        _key, _val = _line.split("=", 1)
+        _key = _key.strip()
+        _val = _val.strip().strip('"').strip("'")
+        if _key and not os.environ.get(_key):
+            os.environ[_key] = _val
+
 SECRET_KEY = os.environ.get(
     "SECRET_KEY",
     "django-insecure-dev-change-me",
@@ -29,10 +42,13 @@ INSTALLED_APPS = [
     "tags",
     "blog",
     "work",
+    "assistant",
+    "adstxt",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -49,9 +65,28 @@ CORS_ALLOWED_ORIGINS = [
     if origin.strip()
 ]
 if not CORS_ALLOWED_ORIGINS:
+    _frontend_port = os.environ.get("FRONTEND_PORT", "4321")
+    _gateway_port = os.environ.get("GATEWAY_PORT", "8080")
     CORS_ALLOWED_ORIGINS = [
-        f"http://localhost:{os.environ.get('FRONTEND_PORT', '4321')}"
+        f"http://localhost:{_frontend_port}",
+        f"http://127.0.0.1:{_frontend_port}",
+        f"http://192.168.1.77:{_frontend_port}",
+        f"http://localhost:{_gateway_port}",
+        f"http://127.0.0.1:{_gateway_port}",
     ]
+
+_csrf_origins = os.environ.get("CSRF_TRUSTED_ORIGINS", "").strip()
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in _csrf_origins.split(",")
+    if origin.strip()
+]
+_site_url = os.environ.get("SITE_URL", "").strip().rstrip("/")
+if _site_url.startswith(("http://", "https://")) and _site_url not in CSRF_TRUSTED_ORIGINS:
+    CSRF_TRUSTED_ORIGINS.append(_site_url)
+
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+USE_X_FORWARDED_HOST = True
 
 ROOT_URLCONF = "config.urls"
 
@@ -103,8 +138,24 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+    },
+}
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+REST_FRAMEWORK = {
+    "DEFAULT_THROTTLE_RATES": {
+        "assistant": os.environ.get("ASSISTANT_RATE_LIMIT", "12/min"),
+    },
+}

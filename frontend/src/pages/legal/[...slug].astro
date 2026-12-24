@@ -1,15 +1,9 @@
 ---
 import LegalPage from "@views/LegalPage.astro"
-import { getCollection } from "astro:content"
+import { getEntry } from "astro:content"
 
-export async function getStaticPaths() {
-  const docs = await getCollection("legal")
-  return docs.map((doc) => ({
-    params: { slug: doc.id },
-    props: { doc },
-  }))
-}
-
-const { doc } = Astro.props
+const slug = (Astro.params.slug || "").replace(/^\/+|\/+$/g, "")
+const doc = slug ? await getEntry("legal", slug) : undefined
+if (!doc) return new Response(null, { status: 404 })
 ---
 <LegalPage lang="en" doc={doc} />

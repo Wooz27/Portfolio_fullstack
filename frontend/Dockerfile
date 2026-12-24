@@ -1,6 +1,4 @@
-FROM node:22-bookworm-slim
-
-ARG FRONTEND_PORT=4321
+FROM node:22-bookworm-slim AS builder
 
 WORKDIR /app
 
@@ -9,7 +7,45 @@ RUN npm ci
 
 COPY . .
 
-ENV FRONTEND_PORT=${FRONTEND_PORT}
-EXPOSE ${FRONTEND_PORT}
+ARG SITE_URL=https://portfolio.casatos.online
+ARG PUBLIC_API_URL=/api
+ARG PUBLIC_SITE_TITLE="Reynaldo Manzanilla"
+ARG PUBLIC_SITE_AUTHOR="Reynaldo Manzanilla"
+ARG PUBLIC_EMAIL="reymanz7000@gmail.com"
+ARG PUBLIC_GITHUB_URL="https://github.com/Wooz27"
+ARG PUBLIC_GITHUB_USER="Wooz27"
+ARG PUBLIC_LINKEDIN_URL=""
+ARG PUBLIC_LINKEDIN_USER=""
+ARG PUBLIC_LOCATION="Tizimín, Yucatán, México"
+ARG PUBLIC_PHONE="+52 986 100 0223"
 
-CMD ["npm", "run", "dev"]
+ENV SITE_URL=${SITE_URL}
+ENV PUBLIC_API_URL=${PUBLIC_API_URL}
+ENV PUBLIC_SITE_TITLE=${PUBLIC_SITE_TITLE}
+ENV PUBLIC_SITE_AUTHOR=${PUBLIC_SITE_AUTHOR}
+ENV PUBLIC_EMAIL=${PUBLIC_EMAIL}
+ENV PUBLIC_GITHUB_URL=${PUBLIC_GITHUB_URL}
+ENV PUBLIC_GITHUB_USER=${PUBLIC_GITHUB_USER}
+ENV PUBLIC_LINKEDIN_URL=${PUBLIC_LINKEDIN_URL}
+ENV PUBLIC_LINKEDIN_USER=${PUBLIC_LINKEDIN_USER}
+ENV PUBLIC_LOCATION=${PUBLIC_LOCATION}
+ENV PUBLIC_PHONE=${PUBLIC_PHONE}
+ENV ASTRO_TELEMETRY_DISABLED=1
+
+RUN npm run build
+
+FROM node:22-bookworm-slim AS runner
+
+WORKDIR /app
+
+ENV NODE_ENV=production
+ENV HOST=0.0.0.0
+ENV PORT=4321
+
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/package.json ./package.json
+
+EXPOSE 4321
+
+CMD ["node", "./dist/server/entry.mjs"]
