@@ -255,3 +255,75 @@ msgstr "Línea app-ads.txt"
 
 msgid "Must not contain commas, spaces, or line breaks."
 msgstr "No debe contener comas, espacios ni saltos de línea."
+
+msgid "About & Profile"
+msgstr "Perfil y Sobre mí"
+
+msgid "Paragraph (ES)"
+msgstr "Párrafo (ES)"
+
+msgid "Paragraph (EN)"
+msgstr "Párrafo (EN)"
+
+msgid "Order"
+msgstr "Orden"
+
+msgid "Display"
+msgstr "Visualización"
+
+msgid "About me paragraph"
+msgstr "Párrafo de Sobre mí"
+
+msgid "About me"
+msgstr "Sobre mí"
+
+msgid "Degree / program (ES)"
+msgstr "Carrera / programa (ES)"
+
+msgid "Degree / program (EN)"
+msgstr "Carrera / programa (EN)"
+
+msgid "Institution"
+msgstr "Institución"
+
+msgid "Period / status (ES)"
+msgstr "Periodo / avance (ES)"
+
+msgid "Period / status (EN)"
+msgstr "Periodo / avance (EN)"
+
+msgid "Additional details (ES)"
+msgstr "Detalles adicionales (ES)"
+
+msgid "Additional details (EN)"
+msgstr "Detalles adicionales (EN)"
+
+msgid "Education entry"
+msgstr "Entrada de formación"
+
+msgid "Education"
+msgstr "Formación"
+
+msgid "Infrastructure entry"
+msgstr "Entrada de infraestructura"
+
+msgid "Self-hosted infrastructure"
+msgstr "Infraestructura propia"
+
+msgid "Language (ES)"
+msgstr "Idioma (ES)"
+
+msgid "Language (EN)"
+msgstr "Idioma (EN)"
+
+msgid "Level (ES)"
+msgstr "Nivel (ES)"
+
+msgid "Level (EN)"
+msgstr "Nivel (EN)"
+
+msgid "Spoken language"
+msgstr "Idioma"
+
+msgid "Languages"
+msgstr "Idiomas"

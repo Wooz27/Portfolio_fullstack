@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     "tags",
     "blog",
     "work",
+    "about",
     "assistant",
     "adstxt",
 ]

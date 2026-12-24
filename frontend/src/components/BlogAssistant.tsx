@@ -80,10 +80,17 @@ export default function BlogAssistant(props: Props) {
   const [loading, setLoading] = createSignal(false)
   const [threadId, setThreadId] = createSignal("")
   const [messages, setMessages] = createSignal<ChatMessage[]>([])
+  const [mobileViewport, setMobileViewport] = createSignal<{
+    height: number
+    offsetTop: number
+  } | null>(null)
 
   let scrollRef: HTMLDivElement | undefined
   let inputRef: HTMLInputElement | undefined
   let abortController: AbortController | null = null
+
+  const isDesktop = () =>
+    typeof window !== "undefined" && window.matchMedia("(min-width: 640px)").matches
 
   const t = (key: string) => translate(props.lang, key)
 
@@ -157,13 +164,55 @@ export default function BlogAssistant(props: Props) {
     }
   })
 
+  createEffect(() => {
+    const isOpen = open()
+    if (typeof window === "undefined" || typeof document === "undefined") return
+
+    const syncViewport = () => {
+      if (isDesktop() || !isOpen) {
+        setMobileViewport(null)
+        return
+      }
+      const vv = window.visualViewport
+      if (vv) {
+        setMobileViewport({
+          height: Math.round(vv.height),
+          offsetTop: Math.max(0, Math.round(vv.offsetTop)),
+        })
+      } else {
+        setMobileViewport({ height: window.innerHeight, offsetTop: 0 })
+      }
+      queueMicrotask(scrollToBottom)
+    }
+
+    if (isOpen && !isDesktop()) {
+      const prevOverflow = document.body.style.overflow
+      document.body.style.overflow = "hidden"
+      syncViewport()
+      window.visualViewport?.addEventListener("resize", syncViewport)
+      window.visualViewport?.addEventListener("scroll", syncViewport)
+      window.addEventListener("resize", syncViewport)
+      onCleanup(() => {
+        document.body.style.overflow = prevOverflow
+        window.visualViewport?.removeEventListener("resize", syncViewport)
+        window.visualViewport?.removeEventListener("scroll", syncViewport)
+        window.removeEventListener("resize", syncViewport)
+        setMobileViewport(null)
+      })
+    } else {
+      setMobileViewport(null)
+    }
+  })
+
   function toggleOpen() {
     const next = !open()
     setOpen(next)
     if (next) {
       queueMicrotask(() => {
         scrollToBottom()
-        inputRef?.focus()
+        if (isDesktop()) {
+          inputRef?.focus()
+        }
       })
     }
   }
@@ -181,7 +230,9 @@ export default function BlogAssistant(props: Props) {
     } catch {
       // ignore
     }
-    inputRef?.focus()
+    if (isDesktop()) {
+      inputRef?.focus()
+    }
   }
 
   async function sendMessage(rawText?: string) {
@@ -345,33 +396,35 @@ export default function BlogAssistant(props: Props) {
     void sendMessage()
   }
 
+  const mobileSheetStyle = () => {
+    const vp = mobileViewport()
+    if (!vp) return undefined
+    return {
+      height: `${vp.height}px`,
+      top: `${vp.offsetTop}px`,
+    }
+  }
+
   return (
     <>
       <Show when={open()}>
-        <div
-          aria-hidden="true"
-          onClick={() => setOpen(false)}
-          class="fixed inset-0 z-40 bg-black/45 backdrop-blur-[1px] sm:hidden"
-        />
-      </Show>
-      <div class="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-50 flex flex-col items-end gap-3">
-        <Show when={open()}>
-          <section
-            aria-label={t("assistant.title")}
-            class="fixed inset-x-2 bottom-2 top-14 sm:static sm:inset-auto flex w-auto sm:w-[400px] sm:h-[580px] sm:max-h-[calc(100dvh-7rem)] flex-col overflow-hidden rounded-2xl sm:rounded-xl border border-black/15 dark:border-white/20 bg-white dark:bg-neutral-950 text-black/85 dark:text-white/85 shadow-2xl"
-          >
-          <div class="flex items-center justify-between gap-2 border-b border-black/10 dark:border-white/15 px-4 py-3">
-            <div class="flex items-center gap-2.5 min-w-0">
+        <section
+          aria-label={t("assistant.title")}
+          style={mobileSheetStyle()}
+          class="fixed inset-0 z-[60] flex h-[100dvh] w-full flex-col overflow-hidden bg-white dark:bg-neutral-950 text-black/85 dark:text-white/85 sm:inset-auto sm:bottom-22 sm:right-5 sm:z-50 sm:h-[580px] sm:max-h-[calc(100dvh-7.5rem)] sm:w-[400px] sm:rounded-2xl sm:border sm:border-black/15 sm:dark:border-white/20 sm:shadow-2xl"
+        >
+          <div class="flex items-center justify-between gap-2 border-b border-black/10 dark:border-white/15 px-4 pt-[max(0.875rem,env(safe-area-inset-top))] pb-3.5 sm:py-3">
+            <div class="flex items-center gap-3 sm:gap-2.5 min-w-0">
               <img
                 src="/logo-mark.webp"
                 alt=""
                 aria-hidden="true"
-                width="32"
-                height="32"
-                class="size-8 shrink-0 rounded-full object-cover ring-1 ring-black/15 dark:ring-white/25"
+                width="36"
+                height="36"
+                class="size-9 sm:size-8 shrink-0 rounded-full object-cover ring-1 ring-black/15 dark:ring-white/25"
               />
               <div class="min-w-0">
-                <div class="text-sm font-semibold text-black dark:text-white truncate">
+                <div class="text-base sm:text-sm font-semibold text-black dark:text-white truncate">
                   {t("assistant.title")}
                 </div>
                 <div class="text-xs text-black/65 dark:text-white/65 truncate">
@@ -379,13 +432,13 @@ export default function BlogAssistant(props: Props) {
                 </div>
               </div>
             </div>
-            <div class="flex items-center gap-1 shrink-0">
+            <div class="flex items-center gap-1.5 sm:gap-1 shrink-0">
               <button
                 type="button"
                 onClick={resetConversation}
                 aria-label={t("assistant.resetAria")}
                 title={t("assistant.resetAria")}
-                class="flex size-8 items-center justify-center rounded-full text-black/70 dark:text-white/75 hover:bg-black/5 dark:hover:bg-white/15 hover:text-black dark:hover:text-white transition-colors"
+                class="flex size-10 sm:size-8 items-center justify-center rounded-full border border-black/10 dark:border-white/15 sm:border-transparent text-black/75 dark:text-white/80 hover:bg-black/5 dark:hover:bg-white/15 hover:text-black dark:hover:text-white transition-colors"
               >
                 <svg
                   aria-hidden="true"
@@ -406,7 +459,7 @@ export default function BlogAssistant(props: Props) {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label={t("assistant.closeAria")}
-                class="flex size-8 items-center justify-center rounded-full text-black/70 dark:text-white/75 hover:bg-black/5 dark:hover:bg-white/15 hover:text-black dark:hover:text-white transition-colors"
+                class="flex size-10 sm:size-8 items-center justify-center rounded-full border border-black/10 dark:border-white/15 sm:border-transparent text-black/75 dark:text-white/80 hover:bg-black/5 dark:hover:bg-white/15 hover:text-black dark:hover:text-white transition-colors"
               >
                 <svg
                   aria-hidden="true"
@@ -428,22 +481,22 @@ export default function BlogAssistant(props: Props) {
 
           <div
             ref={scrollRef}
-            class="flex-1 overflow-y-auto overscroll-contain px-4 py-3.5 space-y-3"
+            class="flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:py-3.5 space-y-3.5 sm:space-y-3"
           >
             <Show
               when={messages().length > 0}
               fallback={
-                <div class="space-y-3 py-2">
-                  <p class="text-sm leading-relaxed text-black/75 dark:text-white/80">
+                <div class="space-y-4 sm:space-y-3 py-2">
+                  <p class="text-[15px] sm:text-sm leading-relaxed text-black/80 dark:text-white/85">
                     {t("assistant.welcome")}
                   </p>
-                  <div class="flex flex-col gap-1.5">
+                  <div class="flex flex-col gap-2 sm:gap-1.5">
                     <For each={suggestions()}>
                       {(prompt) => (
                         <button
                           type="button"
                           onClick={() => void sendMessage(prompt)}
-                          class="text-left text-xs font-medium px-3 py-2 rounded-lg border border-black/15 dark:border-white/20 bg-black/[0.03] dark:bg-white/[0.05] text-black/80 dark:text-white/85 hover:bg-black/10 dark:hover:bg-white/15 transition-colors"
+                          class="text-left text-sm sm:text-xs font-medium px-3.5 py-3 sm:px-3 sm:py-2 rounded-xl sm:rounded-lg border border-black/15 dark:border-white/20 bg-black/[0.03] dark:bg-white/[0.05] text-black/85 dark:text-white/90 hover:bg-black/10 dark:hover:bg-white/15 active:scale-[0.99] transition"
                         >
                           {prompt}
                         </button>
@@ -597,23 +650,24 @@ export default function BlogAssistant(props: Props) {
 
           <form
             onSubmit={onSubmit}
-            class="flex items-center gap-2 border-t border-black/10 dark:border-white/15 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+            class="flex items-center gap-2 border-t border-black/10 dark:border-white/15 px-3.5 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:p-3 bg-white dark:bg-neutral-950"
           >
             <input
               ref={inputRef}
               type="text"
+              enterkeyhint="send"
               value={input()}
               maxLength={600}
               disabled={loading()}
               onInput={(e) => setInput(e.currentTarget.value)}
               placeholder={t("assistant.placeholder")}
-              class="flex-1 min-w-0 rounded-lg border border-black/15 dark:border-white/20 bg-transparent px-3 py-2.5 sm:py-2 text-base sm:text-sm text-black dark:text-white placeholder:text-black/50 dark:placeholder:text-white/50 focus:outline-none focus:border-black dark:focus:border-white disabled:opacity-60"
+              class="flex-1 min-w-0 rounded-xl sm:rounded-lg border border-black/15 dark:border-white/20 bg-black/[0.03] dark:bg-white/[0.05] px-3.5 py-2.5 sm:px-3 sm:py-2 text-base sm:text-sm text-black dark:text-white placeholder:text-black/50 dark:placeholder:text-white/50 outline-none focus:!outline-none focus-visible:!outline-none focus:border-black/60 dark:focus:border-white/75 focus:ring-2 focus:ring-black/15 dark:focus:ring-white/20 disabled:opacity-60 transition"
             />
             <button
               type="submit"
               disabled={loading() || input().trim().length === 0}
               aria-label={t("assistant.sendAria")}
-              class="flex size-10 sm:size-9 shrink-0 items-center justify-center rounded-lg bg-black dark:bg-white text-white dark:text-black hover:opacity-85 disabled:opacity-40 transition-opacity"
+              class="flex size-11 sm:size-9 shrink-0 items-center justify-center rounded-xl sm:rounded-lg bg-black dark:bg-white text-white dark:text-black hover:opacity-85 disabled:opacity-35 transition-opacity"
             >
               <svg
                 aria-hidden="true"
@@ -640,7 +694,7 @@ export default function BlogAssistant(props: Props) {
         aria-expanded={open()}
         aria-label={open() ? t("assistant.closeAria") : t("assistant.openAria")}
         classList={{ "hidden sm:flex": open(), flex: !open() }}
-        class="group size-13 items-center justify-center rounded-full border border-black/20 dark:border-white/25 bg-black dark:bg-white text-white dark:text-black shadow-lg hover:scale-105 transition-transform duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
+        class="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-50 group size-13 items-center justify-center rounded-full border border-black/20 dark:border-white/25 bg-black dark:bg-white text-white dark:text-black shadow-lg hover:scale-105 transition-transform duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
       >
         <Show
           when={open()}
@@ -676,7 +730,6 @@ export default function BlogAssistant(props: Props) {
           </svg>
         </Show>
       </button>
-    </div>
     </>
   )
 }

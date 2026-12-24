@@ -63,12 +63,26 @@ def _llm_config() -> dict[str, str]:
     model = (os.environ.get("LLM_MODEL") or "recursive/flint-v1.1:free").strip()
     summary_model = (os.environ.get("LLM_SUMMARY_MODEL") or model).strip()
     redis_url = (os.environ.get("REDIS_URL") or "").strip()
+    try:
+        summary_trigger_tokens = max(
+            4000, int(os.environ.get("ASSISTANT_SUMMARY_TRIGGER_TOKENS", "124000"))
+        )
+    except ValueError:
+        summary_trigger_tokens = 124000
+    try:
+        max_tokens = max(
+            512, int(os.environ.get("ASSISTANT_MAX_TOKENS", "2048"))
+        )
+    except ValueError:
+        max_tokens = 2048
     return {
         "api_key": api_key,
         "base_url": base_url,
         "model": model,
         "summary_model": summary_model,
         "redis_url": redis_url,
+        "summary_trigger_tokens": str(summary_trigger_tokens),
+        "max_tokens": str(max_tokens),
     }
 
 
@@ -182,15 +196,26 @@ Reglas innegociables de seguridad y alcance:
 def _get_agent():
     global _cached_agent, _cached_agent_signature
     cfg = _llm_config()
-    signature = (cfg["api_key"], cfg["base_url"], cfg["model"], cfg["summary_model"], cfg["redis_url"])
+    signature = (
+        cfg["api_key"],
+        cfg["base_url"],
+        cfg["model"],
+        cfg["summary_model"],
+        cfg["redis_url"],
+        cfg["summary_trigger_tokens"],
+        cfg["max_tokens"],
+    )
 
     with _agent_lock:
         if _cached_agent is not None and _cached_agent_signature == signature:
             return _cached_agent
 
         checkpointer, _ = _get_checkpointer()
-        primary_model = _build_chat_model(cfg["model"], streaming=True, max_tokens=850)
-        summary_model = _build_chat_model(cfg["summary_model"], streaming=False, max_tokens=300)
+        primary_model = _build_chat_model(
+            cfg["model"], streaming=True, max_tokens=int(cfg["max_tokens"])
+        )
+        summary_model = _build_chat_model(cfg["summary_model"], streaming=False, max_tokens=600)
+        trigger_tokens = int(cfg["summary_trigger_tokens"])
 
         _cached_agent = create_agent(
             model=primary_model,
@@ -200,8 +225,8 @@ def _get_agent():
             middleware=[
                 SummarizationMiddleware(
                     model=summary_model,
-                    trigger=("tokens", 2500),
-                    keep=("messages", 4),
+                    trigger=("tokens", trigger_tokens),
+                    keep=("messages", 10),
                 )
             ],
         )
@@ -368,7 +393,7 @@ def stream_assistant_chat(
             node_name = str((metadata or {}).get("langgraph_node", "")).lower()
 
             if "summar" in node_name:
-                if not emitted_tokens:
+                if not emitted_tokens and isinstance(chunk, AIMessageChunk):
                     ev = make_status("summarizing")
                     if ev:
                         yield ev

@@ -4,7 +4,16 @@ import ArrowCard from "@components/ArrowCard"
 import TwinklingStars from "@components/TwinklingStars.astro"
 import MeteorShower from "@components/MeteorShower.astro"
 import { SITE, SOCIALS, CONTACT } from "@consts"
-import { getPosts, getProjects, postToEntry, projectToEntry, sortEntriesByDate } from "@lib/api"
+import {
+  getAbout,
+  getPosts,
+  getProjects,
+  pickLocalized,
+  postToEntry,
+  projectToEntry,
+  sortEntriesByDate,
+  type AboutOverview,
+} from "@lib/api"
 import { localePath } from "@lib/routes"
 import { cvHref } from "@lib/cv"
 import { translate, type Lang } from "@i18n"
@@ -18,13 +27,53 @@ const { lang } = Astro.props
 const t = (key: string, params?: Record<string, string | number>) =>
   translate(lang, key, params)
 
-const [rawPosts, rawProjects] = await Promise.all([getPosts(), getProjects()])
+const [rawPosts, rawProjects, aboutData] = await Promise.all([
+  getPosts(),
+  getProjects(),
+  getAbout().catch((): AboutOverview | null => null),
+])
 const posts = sortEntriesByDate(
   rawPosts.map((post) => postToEntry(post, lang)),
 ).slice(0, 3)
 const projects = sortEntriesByDate(
   rawProjects.map((project) => projectToEntry(project, lang)),
 ).slice(0, 3)
+
+const aboutParagraphs =
+  aboutData && aboutData.about.length > 0
+    ? aboutData.about.flatMap((item) =>
+        pickLocalized(item.content, item.content_en, lang)
+          .split(/\n\s*\n/)
+          .map((p) => p.trim())
+          .filter(Boolean),
+      )
+    : profile.about[lang]
+
+const infrastructureItems =
+  aboutData && aboutData.infrastructure.length > 0
+    ? aboutData.infrastructure.map((item) => ({
+        title: pickLocalized(item.title, item.title_en, lang).trim(),
+        description: pickLocalized(item.description, item.description_en, lang).trim(),
+      }))
+    : [{ title: "", description: profile.infrastructure[lang] }]
+
+const educationItems =
+  aboutData && aboutData.education.length > 0
+    ? aboutData.education.map((item) => ({
+        title: pickLocalized(item.title, item.title_en, lang).trim(),
+        institution: item.institution.trim(),
+        period: pickLocalized(item.period, item.period_en, lang).trim(),
+        description: pickLocalized(item.description, item.description_en, lang).trim(),
+      }))
+    : []
+
+const languageItems =
+  aboutData && aboutData.languages.length > 0
+    ? aboutData.languages.map((item) => ({
+        name: pickLocalized(item.name, item.name_en, lang).trim(),
+        level: pickLocalized(item.level, item.level_en, lang).trim(),
+      }))
+    : []
 
 const cvUrl = cvHref(lang)
 const whatsappDigits = CONTACT.PHONE.replace(/\D/g, "")
@@ -103,7 +152,7 @@ const whatsappUrl = whatsappDigits ? `https://wa.me/${whatsappDigits}` : ""
           {t("home.about.heading")}
         </h2>
         <article class="pb-0">
-          {profile.about[lang].map((paragraph) => (
+          {aboutParagraphs.map((paragraph) => (
             <p>{paragraph}</p>
           ))}
         </article>
@@ -157,27 +206,64 @@ const whatsappUrl = whatsappDigits ? `https://wa.me/${whatsappDigits}` : ""
       </section>
 
       <section class="animate">
-        <div class="space-y-2">
+        <div class="space-y-3">
           <h2 class="font-semibold text-black dark:text-white">
             {t("home.infrastructureTitle")}
           </h2>
-          <p>{profile.infrastructure[lang]}</p>
+          {infrastructureItems.map((item) => (
+            <div class="space-y-1">
+              {item.title && (
+                <p class="text-sm font-semibold text-black dark:text-white">
+                  {item.title}
+                </p>
+              )}
+              <p>{item.description}</p>
+            </div>
+          ))}
         </div>
       </section>
 
       <section class="animate">
         <div class="space-y-5">
-          <div class="space-y-2">
+          <div class="space-y-2.5">
             <h2 class="font-semibold text-black dark:text-white">
               {t("home.educationTitle")}
             </h2>
-            <p>{profile.education[lang]}</p>
+            {educationItems.length > 0 ? (
+              <ul class="space-y-2">
+                {educationItems.map((edu) => (
+                  <li class="space-y-0.5">
+                    <p>
+                      <strong class="font-medium text-black dark:text-white">{edu.title}</strong>
+                      {edu.institution ? `, ${edu.institution}` : ""}
+                      {edu.period ? `, ${edu.period}` : ""}.
+                    </p>
+                    {edu.description && (
+                      <p class="text-sm text-black/75 dark:text-white/75">{edu.description}</p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>{profile.education[lang]}</p>
+            )}
           </div>
           <div class="space-y-2">
             <h2 class="font-semibold text-black dark:text-white">
               {t("home.languagesTitle")}
             </h2>
-            <p>{profile.languages[lang]}</p>
+            {languageItems.length > 0 ? (
+              <ul class="space-y-1">
+                {languageItems.map((spoken) => (
+                  <li>
+                    <strong class="font-medium text-black dark:text-white">{spoken.name}:</strong>{" "}
+                    {spoken.level}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>{profile.languages[lang]}</p>
+            )}
           </div>
         </div>
       </section>

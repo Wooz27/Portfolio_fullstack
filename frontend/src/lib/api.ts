@@ -123,6 +123,50 @@ export type WorkItem = {
   content_en?: string
 }
 
+export type AboutParagraphItem = {
+  id: number
+  content: string
+  content_en?: string
+  order: number
+}
+
+export type EducationItem = {
+  id: number
+  title: string
+  title_en?: string
+  institution: string
+  period: string
+  period_en?: string
+  description: string
+  description_en?: string
+  order: number
+}
+
+export type InfrastructureItem = {
+  id: number
+  title: string
+  title_en?: string
+  description: string
+  description_en?: string
+  order: number
+}
+
+export type SpokenLanguageItem = {
+  id: number
+  name: string
+  name_en?: string
+  level: string
+  level_en?: string
+  order: number
+}
+
+export type AboutOverview = {
+  about: AboutParagraphItem[]
+  education: EducationItem[]
+  infrastructure: InfrastructureItem[]
+  languages: SpokenLanguageItem[]
+}
+
 async function request<T>(path: string): Promise<T> {
   const response = await fetch(`${API_URL}${path}`, {
     headers: { Accept: "application/json" },
@@ -140,6 +184,7 @@ export const getPosts = () => request<PostListItem[]>("/posts/")
 export const getPost = (slug: string) =>
   request<PostDetail>(`/posts/${encodeURIComponent(slug)}/`)
 export const getWork = () => request<WorkItem[]>("/work/")
+export const getAbout = () => request<AboutOverview>("/about/")
 
 export function pickLocalized(
   base: string,
