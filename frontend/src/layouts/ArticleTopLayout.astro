@@ -15,6 +15,7 @@ type Props = {
   demoUrl?: string | null
   repoUrl?: string | null
   coverUrl?: string | null
+  isFallbackEs?: boolean
 }
 
 const {
@@ -29,6 +30,7 @@ const {
   demoUrl,
   repoUrl,
   coverUrl,
+  isFallbackEs = false,
 } = Astro.props
 
 const backKey = collection === "blog" ? "article.backToBlog" : "article.backToProjects"
@@ -47,20 +49,28 @@ const distinctTags = tags.filter((tag) => !stackLower.has(tag.trim().toLowerCase
       {translate(lang, backKey)}
     </div>
   </a>
-  <div class="flex flex-wrap text-sm uppercase mt-12 gap-3 text-black/75 dark:text-white/75">
+  <div class="flex flex-wrap items-center text-xs font-medium uppercase tracking-wide mt-10 gap-3 text-black/75 dark:text-white/80">
     <div class="flex items-center gap-2">
-      <svg aria-hidden="true" class="size-5 stroke-current">
+      <svg aria-hidden="true" class="size-4 stroke-current">
         <use href="/ui.svg#calendar"/>
       </svg>
       <time datetime={date}>{formatDate(date, lang)}</time>
     </div>
     <div class="flex items-center gap-2">
-      <svg aria-hidden="true" class="size-5 stroke-current">
+      <svg aria-hidden="true" class="size-4 stroke-current">
         <use href="/ui.svg#book-open"/>
       </svg>
       <span>{readingMinutes(contentHtml)}</span>
       <span>{translate(lang, "article.minRead")}</span>
     </div>
+    {isFallbackEs && (
+      <span
+        title={translate(lang, "card.fallbackLangTitle")}
+        class="px-1.5 py-0.5 rounded border border-black/20 dark:border-white/25 text-[11px] font-semibold"
+      >
+        ES
+      </span>
+    )}
   </div>
   <h1 class="text-3xl font-semibold text-black dark:text-white mt-2">
     {title}
@@ -73,12 +83,12 @@ const distinctTags = tags.filter((tag) => !stackLower.has(tag.trim().toLowerCase
     <div class="mt-4 space-y-2">
       {stack.length > 0 && (
         <div class="flex items-start gap-2">
-          <span class="text-xs font-semibold uppercase tracking-wide text-black/65 dark:text-white/65 shrink-0 pt-0.5">
+          <span class="text-xs font-semibold uppercase tracking-wide text-black/75 dark:text-white/80 shrink-0 pt-0.5">
             {translate(lang, "article.stack")}
           </span>
           <ul class="flex flex-wrap gap-1.5">
             {stack.map((item) => (
-              <li class="text-xs uppercase py-0.5 px-2 rounded border border-black/15 dark:border-white/20 text-black/75 dark:text-white/80">
+              <li class="text-xs font-medium uppercase py-0.5 px-2 rounded border border-black/20 dark:border-white/25 text-black/80 dark:text-white/85">
                 {item}
               </li>
             ))}
@@ -87,12 +97,12 @@ const distinctTags = tags.filter((tag) => !stackLower.has(tag.trim().toLowerCase
       )}
       {distinctTags.length > 0 && (
         <div class="flex items-start gap-2">
-          <span class="text-xs font-semibold uppercase tracking-wide text-black/65 dark:text-white/65 shrink-0 pt-0.5">
+          <span class="text-xs font-semibold uppercase tracking-wide text-black/75 dark:text-white/80 shrink-0 pt-0.5">
             {translate(lang, "article.tags")}
           </span>
           <ul class="flex flex-wrap gap-1.5">
             {distinctTags.map((tag) => (
-              <li class="text-xs uppercase py-0.5 px-2 rounded bg-black/5 dark:bg-white/15 text-black/75 dark:text-white/80">
+              <li class="text-xs font-medium uppercase py-0.5 px-2 rounded bg-black/8 dark:bg-white/15 text-black/80 dark:text-white/85">
                 {tag}
               </li>
             ))}

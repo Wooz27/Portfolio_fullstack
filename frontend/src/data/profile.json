@@ -8,96 +8,113 @@
     "en": "Tizimín, Yucatán, Mexico"
   },
   "role": {
-    "es": "Desarrollador de IA y automatización",
-    "en": "AI & Automation Developer"
+    "es": "Ingeniero de Soluciones de IA en Python, automatización con LLM e infraestructura",
+    "en": "AI Solutions Engineer in Python, LLM automation and infrastructure"
   },
   "summary": {
-    "es": "Desarrollo agentes de IA y despliego modelos de lenguaje en Linux. Como desarrollador freelance, he entregado varios proyectos de software para negocios locales.",
-    "en": "I build AI agents and deploy language models on Linux. As a freelance developer, I have delivered several software projects for local businesses."
+    "es": "Trabajo con clientes para construir y desplegar sistemas de IA: hablo con el cliente, entiendo el proceso y entrego la solución en producción. Desarrollador freelance.",
+    "en": "I work with clients to build and deploy AI systems: I talk to the client, understand the process and deliver the solution to production. Freelance developer."
   },
   "about": {
     "es": [
-      "Me llamo Reynaldo Manzanilla. Construyo agentes y sistemas web, y despliego modelos de lenguaje en Linux.",
-      "Como desarrollador freelance he entregado proyectos de software para negocios locales: aplicaciones de reservas, paneles de control y automatización de reportes.",
-      "Uso LangChain, LangGraph y llama.cpp. También integro APIs de OpenAI, Anthropic y Google, APIs REST y flujos de n8n."
+      "Estudio Ingeniería en Datos e Inteligencia Artificial (9.º semestre) e Ingeniería Informática con enfoque en ciberseguridad (3.er semestre), y trabajo como freelance desde Tizimín, Yucatán.",
+      "Primero hablo con el cliente para entender cómo trabaja y qué tareas hace a mano. Así construí el sistema de reservas de lotes de Gran Bosques, las reservas con QR de Casa Makech y los reportes automáticos del Motel El Jardín Secreto, además de sitios y apps para otros negocios locales.",
+      "Desarrollo con Python (Django y FastAPI), Flutter, React y Astro, y armo automatizaciones con n8n, LangChain y LangGraph. También me encargo del despliegue en mi servidor Ubuntu con Docker, Dokploy, Nginx con TLS, DNS, respaldos y modelos locales con llama.cpp en dos GPU P100."
     ],
     "en": [
-      "My name is Reynaldo Manzanilla. I build agents and web systems, and deploy language models on Linux.",
-      "As a freelance developer, I have delivered software projects for local businesses: reservation applications, control panels and report automation.",
-      "I use LangChain, LangGraph and llama.cpp. I also integrate OpenAI, Anthropic and Google APIs, REST APIs and n8n workflows."
+      "I study Data and Artificial Intelligence Engineering (9th semester) and Computer Science with a cybersecurity focus (3rd semester), and I work as a freelance engineer from Tizimín, Yucatán.",
+      "I start by talking with the client to see how they work and what they still do by hand. That is how I built lot reservations for Gran Bosques, QR bookings for Casa Makech, and automated reporting for Motel El Jardín Secreto, along with websites and apps for other local businesses.",
+      "I build with Python (Django and FastAPI), Flutter, React, and Astro, plus automation in n8n, LangChain, and LangGraph. I also handle deployment on my Ubuntu server using Docker, Dokploy, Nginx with TLS, DNS, backups, and local models with llama.cpp on two P100 GPUs."
     ]
   },
   "skills": [
     {
-      "id": "generative-ai",
+      "id": "client-work",
       "title": {
-        "es": "Modelos y agentes",
-        "en": "Models and agents"
+        "es": "Con el cliente",
+        "en": "Client work"
       },
       "items": [
-        { "es": "LangChain", "en": "LangChain" },
-        { "es": "LangGraph", "en": "LangGraph" },
-        { "es": "llama.cpp", "en": "llama.cpp" },
-        { "es": "Inferencia local de LLM", "en": "Local LLM inference" }
+        { "es": "Entendimiento del proceso", "en": "Process discovery" },
+        { "es": "Diseño de la solución", "en": "Solution design" },
+        { "es": "Implantación y soporte", "en": "Implementation & support" }
       ]
     },
     {
-      "id": "integrations",
+      "id": "backend-data",
       "title": {
-        "es": "Integraciones",
-        "en": "Integrations"
+        "es": "Backend y datos",
+        "en": "Backend & data"
       },
       "items": [
-        { "es": "APIs de OpenAI", "en": "OpenAI APIs" },
-        { "es": "Anthropic (Claude)", "en": "Anthropic (Claude)" },
-        { "es": "Google (Gemini)", "en": "Google (Gemini)" },
+        { "es": "Python", "en": "Python" },
+        { "es": "Django", "en": "Django" },
+        { "es": "FastAPI", "en": "FastAPI" },
         { "es": "APIs REST", "en": "REST APIs" },
-        { "es": "n8n", "en": "n8n" }
+        { "es": "SQL", "en": "SQL" },
+        { "es": "PostgreSQL", "en": "PostgreSQL" },
+        { "es": "pandas", "en": "pandas" },
+        { "es": "Git", "en": "Git" }
+      ]
+    },
+    {
+      "id": "automation-ai",
+      "title": {
+        "es": "Automatización e IA",
+        "en": "AI automation"
+      },
+      "items": [
+        { "es": "n8n", "en": "n8n" },
+        { "es": "LangChain", "en": "LangChain" },
+        { "es": "LangGraph", "en": "LangGraph" },
+        { "es": "llama.cpp", "en": "llama.cpp" },
+        { "es": "Inferencia local de LLM", "en": "Local LLM inference" },
+        { "es": "APIs de OpenAI / Anthropic / Google", "en": "OpenAI / Anthropic / Google APIs" }
       ]
     },
     {
       "id": "infrastructure",
       "title": {
-        "es": "Infraestructura",
-        "en": "Infrastructure"
+        "es": "Infraestructura y despliegue",
+        "en": "Infrastructure & deployment"
       },
       "items": [
         { "es": "Ubuntu Server", "en": "Ubuntu Server" },
         { "es": "Docker", "en": "Docker" },
+        { "es": "Docker Compose", "en": "Docker Compose" },
         { "es": "Dokploy", "en": "Dokploy" },
-        { "es": "Nginx", "en": "Nginx" },
+        { "es": "Nginx (proxy inverso)", "en": "Nginx (reverse proxy)" },
+        { "es": "TLS / HTTPS", "en": "TLS / HTTPS" },
         { "es": "DNS", "en": "DNS" },
+        { "es": "Respaldos", "en": "Backups" },
         { "es": "GPU NVIDIA", "en": "NVIDIA GPUs" }
       ]
     },
     {
-      "id": "development-data",
+      "id": "frontend-mobile",
       "title": {
-        "es": "Desarrollo y datos",
-        "en": "Development and data"
+        "es": "Frontend y móvil",
+        "en": "Frontend & mobile"
       },
       "items": [
-        { "es": "Python", "en": "Python" },
-        { "es": "FastAPI", "en": "FastAPI" },
-        { "es": "Django", "en": "Django" },
-        { "es": "SQL", "en": "SQL" },
-        { "es": "pandas", "en": "pandas" },
-        { "es": "JavaScript", "en": "JavaScript" },
-        { "es": "Bash", "en": "Bash" },
-        { "es": "Git", "en": "Git" }
+        { "es": "JavaScript / TypeScript", "en": "JavaScript / TypeScript" },
+        { "es": "React", "en": "React" },
+        { "es": "Astro", "en": "Astro" },
+        { "es": "Tailwind", "en": "Tailwind" },
+        { "es": "Dart / Flutter", "en": "Dart / Flutter" }
       ]
     }
   ],
   "infrastructure": {
-    "es": "Ejecuto modelos de código abierto con llama.cpp y dos GPU NVIDIA Tesla P100. Despliego agentes y servicios en Ubuntu Server con Docker y Dokploy. Configuro el proxy inverso con Nginx y gestiono DNS y respaldos.",
-    "en": "I run open-source models with llama.cpp and two NVIDIA Tesla P100 GPUs. I deploy agents and services on Ubuntu Server with Docker and Dokploy. I configure the reverse proxy with Nginx and manage DNS and backups."
+    "es": "Opero mi propia infraestructura: servicios en contenedores sobre Ubuntu Server con Docker y Dokploy, Nginx como reverse proxy con TLS, DNS y respaldos programados. También ejecuto modelos de código abierto con llama.cpp sobre dos GPU NVIDIA Tesla P100.",
+    "en": "I operate my own infrastructure: containerised services on Ubuntu Server with Docker and Dokploy, Nginx as a reverse proxy with TLS, DNS and scheduled backups. I also serve open-source models with llama.cpp on two NVIDIA Tesla P100 GPUs."
   },
   "education": {
-    "es": "Ingeniería en Datos e Inteligencia Artificial, Universidad IEU (2024 a 2027, previsto). Actualmente en noveno semestre.",
-    "en": "Data and Artificial Intelligence Engineering, Universidad IEU (2024 to 2027, expected). Currently in the ninth semester."
+    "es": "Ingeniería en Datos e Inteligencia Artificial en la Universidad IEU, 9.º semestre (2024 a 2027, previsto). Ingeniería Informática con enfoque en ciberseguridad, 3.er semestre.",
+    "en": "Data and Artificial Intelligence Engineering at Universidad IEU, 9th semester (2024 to 2027, expected). Computer Science Engineering with a cybersecurity focus, 3rd semester."
   },
   "languages": {
-    "es": "Español nativo. Inglés A2 con lectura de documentación técnica.",
-    "en": "Native Spanish. English A2; I read technical documentation."
+    "es": "Español nativo. Inglés A2, en curso (lectura técnica fluida).",
+    "en": "Native Spanish. English A2, in progress (fluent technical reading)."
   }
 }

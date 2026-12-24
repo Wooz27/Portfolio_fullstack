@@ -139,10 +139,12 @@ export type Entry = {
     tags: string[]
     stack: string[]
     draft: boolean
+    isFallbackEs?: boolean
   }
 }
 
 export function postToEntry(post: PostListItem, lang: Lang): Entry {
+  const hasEnTitle = Boolean(post.title_en && post.title_en.trim() !== "")
   return {
     collection: "blog",
     slug: post.slug,
@@ -153,11 +155,13 @@ export function postToEntry(post: PostListItem, lang: Lang): Entry {
       tags: uniqueStrings(post.tags),
       stack: uniqueStrings(post.stack),
       draft: post.draft,
+      isFallbackEs: lang === "en" && !hasEnTitle,
     },
   }
 }
 
 export function projectToEntry(project: ProjectListItem, lang: Lang): Entry {
+  const hasEnTitle = Boolean(project.title_en && project.title_en.trim() !== "")
   return {
     collection: "projects",
     slug: project.slug,
@@ -168,6 +172,7 @@ export function projectToEntry(project: ProjectListItem, lang: Lang): Entry {
       tags: uniqueStrings(project.tags),
       stack: uniqueStrings(project.stack),
       draft: project.draft,
+      isFallbackEs: lang === "en" && !hasEnTitle,
     },
   }
 }

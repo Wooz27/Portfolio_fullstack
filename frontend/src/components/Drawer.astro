@@ -13,9 +13,10 @@ const basePath = normalizeBasePath(Astro.url.pathname)
 const firstSegment =
   basePath === "/" ? "/" : `/${basePath.split("/")[1]}`
 const otherLang: Lang = lang === "en" ? "es" : "en"
+const contactHref = `${localePath(lang, "/")}#contact`
 ---
 
-<div id="drawer" class="fixed inset-0 h-0 z-40 overflow-hidden flex flex-col items-center justify-center md:hidden bg-neutral-100 dark:bg-neutral-900 text-black/75 dark:text-white/75 transition-[height] duration-300 ease-in-out">
+<div id="drawer" class="fixed inset-0 h-0 z-40 overflow-hidden flex flex-col items-center justify-center md:hidden bg-neutral-100 dark:bg-neutral-900 text-black/80 dark:text-white/85 transition-[height] duration-300 ease-in-out">
   <nav class="flex flex-col items-center space-y-2" aria-label={lang === "es" ? "Navegación principal" : "Main navigation"}>
     {
       LINKS.map((LINK) => {
@@ -39,6 +40,13 @@ const otherLang: Lang = lang === "en" ? "es" : "en"
         )
       })
     }
+    <a
+      href={contactHref}
+      data-drawer-close
+      class="flex items-center justify-center px-3 py-1 rounded-full text-current hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/20 transition-colors duration-200 ease-out"
+    >
+      {translate(lang, "nav.contact")}
+    </a>
   </nav>
 
   <div class="flex gap-2 mt-5">
@@ -101,3 +109,18 @@ const otherLang: Lang = lang === "en" ? "es" : "en"
     @apply h-full;
   }
 </style>
+
+<script is:inline>
+  function initializeDrawerLinks() {
+    document.querySelectorAll("[data-drawer-close]").forEach((link) => {
+      link.addEventListener("click", () => {
+        document.getElementById("drawer")?.classList.remove("open")
+        const btn = document.getElementById("header-drawer-button")
+        btn?.classList.remove("open")
+        btn?.setAttribute("aria-expanded", "false")
+      })
+    })
+  }
+  document.addEventListener("astro:after-swap", initializeDrawerLinks)
+  initializeDrawerLinks()
+</script>

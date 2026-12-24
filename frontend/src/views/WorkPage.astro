@@ -13,9 +13,29 @@ interface Props {
 const { lang } = Astro.props
 const t = (key: string) => translate(lang, key)
 
+function isPresent(end: string): boolean {
+  return !end || end === "Present" || end === "Presente"
+}
+
+function dateTimestamp(value: string): number {
+  const parsed = new Date(`${value}T00:00:00`)
+  return Number.isNaN(parsed.getTime()) ? 0 : parsed.getTime()
+}
+
+const rawItems = await getWork()
+const sortedRawItems = [...rawItems].sort((a, b) => {
+  const aCurrent = isPresent(a.dateEnd)
+  const bCurrent = isPresent(b.dateEnd)
+  if (aCurrent !== bCurrent) return aCurrent ? -1 : 1
+  const endDiff = dateTimestamp(b.dateEnd) - dateTimestamp(a.dateEnd)
+  if (endDiff !== 0) return endDiff
+  return dateTimestamp(b.dateStart) - dateTimestamp(a.dateStart)
+})
+
 const items = await Promise.all(
-  (await getWork()).map(async (item) => ({
+  sortedRawItems.map(async (item) => ({
     ...item,
+    isFallbackEs: lang === "en" && !(item.role_en && item.role_en.trim() !== ""),
     roleText: pickLocalized(item.role, item.role_en, lang),
     html: await marked.parse(
       pickLocalized(item.content, item.content_en, lang) ?? "",
@@ -33,10 +53,7 @@ function formatMonthYear(input: string): string {
 }
 
 function formatRange(start: string, end: string): string {
-  const endText =
-    !end || end === "Present" || end === "Presente"
-      ? t("work.present")
-      : formatMonthYear(end)
+  const endText = isPresent(end) ? t("work.present") : formatMonthYear(end)
   return `${formatMonthYear(start)} - ${endText}`
 }
 ---
@@ -58,13 +75,21 @@ function formatRange(start: string, end: string): string {
       {
         items.map((entry) => (
           <li class="animate border-b border-black/10 dark:border-white/25 mt-4 py-8 first-of-type:mt-0 first-of-type:pt-0 last-of-type:border-none">
-            <div class="text-sm uppercase mb-4">
-              {formatRange(entry.dateStart, entry.dateEnd)}
+            <div class="flex flex-wrap items-center gap-2 text-xs font-medium uppercase tracking-wide text-black/75 dark:text-white/80 mb-3">
+              <span>{formatRange(entry.dateStart, entry.dateEnd)}</span>
+              {entry.isFallbackEs && (
+                <span
+                  title={t("card.fallbackLangTitle")}
+                  class="px-1.5 py-0.5 rounded border border-black/20 dark:border-white/25 text-[11px] font-semibold"
+                >
+                  ES
+                </span>
+              )}
             </div>
             <div class="text-black dark:text-white font-semibold">
               {entry.company}
             </div>
-            <div class="text-sm font-semibold">
+            <div class="text-sm font-semibold text-black/80 dark:text-white/85">
               {entry.roleText}
             </div>
             <article class="prose dark:prose-invert" set:html={entry.html} />

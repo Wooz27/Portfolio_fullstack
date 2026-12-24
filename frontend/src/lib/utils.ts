@@ -18,8 +18,12 @@ export function formatDate(
 }
 
 export function readingMinutes(html: string) {
-  const textOnly = html.replace(/<[^>]+>/g, "")
-  const wordCount = textOnly.trim() === "" ? 0 : textOnly.split(/\s+/).length
+  const textOnly = html
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&[a-z#0-9]+;/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+  const wordCount = textOnly === "" ? 0 : textOnly.split(" ").length
   return Math.max(1, Math.round(wordCount / 200))
 }
 

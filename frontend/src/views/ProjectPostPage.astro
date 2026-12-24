@@ -22,6 +22,7 @@ const images = detail.images.map((image) => ({
 const title = pickLocalized(detail.title, detail.title_en, lang)
 const summary = pickLocalized(detail.summary, detail.summary_en, lang)
 const content = pickLocalized(detail.content, detail.content_en, lang)
+const isFallbackEs = lang === "en" && !(detail.title_en && detail.title_en.trim() !== "")
 const contentHtml = await marked.parse(content ?? "")
 const entries = sortEntriesByDate(
   (await getProjects()).map((project) => projectToEntry(project, lang)),
@@ -52,6 +53,7 @@ const gallery = images.slice(coverUrl ? 1 : 0)
         demoUrl={detail.demoUrl}
         repoUrl={detail.repoUrl}
         coverUrl={coverUrl}
+        isFallbackEs={isFallbackEs}
       />
     </div>
   </TopLayout>

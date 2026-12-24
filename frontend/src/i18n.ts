@@ -3,47 +3,48 @@ import profile from "@data/profile.json"
 export type Lang = "en" | "es"
 
 const en: Record<string, string> = {
-  "site.role": "AI & Automation Developer",
+  "site.role": "AI Solutions Engineer",
+  "site.tabTagline": "AI and tech solutions",
 
   "page.home.title": "Home",
   "page.home.description":
-    "Portfolio of Reynaldo Manzanilla, AI & Automation Developer. AI agents, web systems and automation for operations.",
+    "Portfolio of Reynaldo Manzanilla, AI Solutions Engineer. I work with clients to build and deploy AI systems: Python backends, LLM automation and self-hosted infrastructure.",
   "page.work.title": "Experience",
   "page.work.description":
-    "Work experience of Reynaldo Manzanilla, AI & Automation Developer: freelance projects, AI agents and automation.",
+    "Work experience of Reynaldo Manzanilla, AI Solutions Engineer: client projects, Python development, AI automation and self-hosted infrastructure.",
   "page.blog.title": "Blog",
   "page.blog.description":
-    "Technical notes by Reynaldo Manzanilla, AI & Automation Developer, on what I build and operate.",
+    "Technical notes by Reynaldo Manzanilla on the systems he builds and operates: Django, Astro, automation and self-hosting.",
   "page.blog.subtitle": "Technical notes on what I build and operate.",
   "page.projects.title": "Projects",
   "page.projects.description":
-    "Systems by Reynaldo Manzanilla, AI & Automation Developer, that replace manual data entry and spreadsheets.",
-  "page.projects.subtitle": "Systems that replace manual data entry and spreadsheets.",
+    "Projects by Reynaldo Manzanilla: client systems, open-source tools and self-hosted infrastructure.",
+  "page.projects.subtitle": "Real systems running for clients and on my own server.",
   "page.search.title": "Search",
   "page.search.description":
-    "Search projects and posts by Reynaldo Manzanilla, AI & Automation Developer.",
+    "Search projects and posts by Reynaldo Manzanilla, AI Solutions Engineer.",
 
   "nav.home": "Home",
   "nav.work": "Experience",
   "nav.blog": "Blog",
   "nav.projects": "Projects",
+  "nav.contact": "Contact",
 
   "header.searchAria": "Search posts and projects",
   "header.rssAria": "RSS feed",
   "header.themeAria": "Toggle light and dark theme",
   "header.drawerAria": "Toggle menu",
   "lang.toggleAria": "Switch language to Spanish",
-  "brand.label": "software & systems",
+  "brand.label": "AI Solutions",
 
   "footer.backToTop": "Back to top",
   "footer.terms": "Terms",
   "footer.privacy": "Privacy",
   "footer.rights": "All rights reserved",
 
-  "home.hero.headline":
-    "AI agents and web systems that reduce manual work.",
-  "home.hero.proof":
-    "8 systems delivered to local businesses, one app published on Google Play, and my own Ubuntu server running open-source LLMs on two P100 GPUs.",
+  "home.hero.greeting": "Hi, I'm",
+  "home.hero.subtitle":
+    "AI Solutions Engineer. I build and ship custom AI software.",
   "home.cta.projects": "View projects",
   "home.cta.cv": "Download CV",
   "home.cta.contact": "Contact",
@@ -51,14 +52,14 @@ const en: Record<string, string> = {
   "home.allPosts": "All posts",
   "home.recentProjects": "Recent projects",
   "home.allProjects": "All projects",
-  "home.skills": "Technologies I use",
+  "home.skills": "Technologies and how I work",
   "home.builtNote": "This portfolio is built with Astro and Django.",
   "home.connect": "Contact",
   "home.connectText":
-    "Available for junior remote roles and freelance projects. Tizimín, Yucatán (UTC-6). I reply within 24 hours.",
+    "Open to remote solutions engineering, backend Python or platform roles, and freelance projects. Tizimín, Yucatán (UTC-6). I reply within 24 hours.",
   "home.locationLabel": "Location",
   "home.whatsappLabel": "WhatsApp",
-  "home.infrastructureTitle": "Own server",
+  "home.infrastructureTitle": "Self-hosted infrastructure",
   "home.educationTitle": "Education",
   "home.languagesTitle": "Languages",
 
@@ -72,17 +73,22 @@ const en: Record<string, string> = {
   "article.stack": "Stack",
   "article.tags": "Tags",
   "article.code": "Code snippets",
-  "article.coverAlt": "Cover image of {title}",
-  "article.galleryAlt": "Image {index} from {title}",
+  "article.coverAlt": "Interface preview of {title}",
+  "article.galleryAlt": "Screen {index} of {title}",
 
   "search.placeholder": "What are you looking for?",
+  "search.hint": "Search across projects and technical notes, or pick a topic below.",
+  "search.recent": "Recent projects and posts",
+  "search.noResults": "No results found for '{query}'.",
   "search.results": "Found {count} results for '{query}'",
   "search.searchPosts": "Search posts",
   "search.searchProjects": "Search projects",
   "search.tags": "Tags",
+  "search.showMoreTags": "Show all ({count})",
+  "search.showLessTags": "Show fewer",
   "search.showing": "Showing {shown} of {total} {type}",
-  "search.ascending": "Ascending",
-  "search.descending": "Descending",
+  "search.ascending": "Newest first",
+  "search.descending": "Oldest first",
   "search.clear": "Clear search",
   "entries.posts": "posts",
   "entries.projects": "projects",
@@ -91,6 +97,7 @@ const en: Record<string, string> = {
   "card.project": "project",
   "card.tags": "Tags",
   "card.stack": "Stack",
+  "card.fallbackLangTitle": "Original content in Spanish",
 
   "legal.lastUpdated": "Last updated:",
   "legal.description": "{title} for {site}. {role}.",
@@ -99,47 +106,48 @@ const en: Record<string, string> = {
 }
 
 const es: Record<string, string> = {
-  "site.role": "Desarrollador de IA y automatización",
+  "site.role": "Ingeniero de Soluciones de IA",
+  "site.tabTagline": "soluciones tech e IA",
 
   "page.home.title": "Inicio",
   "page.home.description":
-    "Portafolio de Reynaldo Manzanilla, desarrollador de IA y automatización. Agentes de IA, sistemas web y automatización para operaciones.",
+    "Portafolio de Reynaldo Manzanilla, ingeniero de soluciones de IA. Trabajo con clientes para construir y desplegar sistemas de IA: backends en Python, automatización con LLM e infraestructura propia.",
   "page.work.title": "Experiencia",
   "page.work.description":
-    "Experiencia laboral de Reynaldo Manzanilla, desarrollador de IA y automatización: proyectos freelance, agentes de IA y automatización.",
+    "Experiencia de Reynaldo Manzanilla, ingeniero de soluciones de IA: proyectos con clientes, desarrollo en Python, automatización con IA e infraestructura propia.",
   "page.blog.title": "Blog",
   "page.blog.description":
-    "Notas técnicas de Reynaldo Manzanilla, desarrollador de IA y automatización, sobre lo que construyo y opero.",
+    "Notas técnicas de Reynaldo Manzanilla sobre los sistemas que construye y opera: Django, Astro, automatización y servidor propio.",
   "page.blog.subtitle": "Notas técnicas de lo que construyo y opero.",
   "page.projects.title": "Proyectos",
   "page.projects.description":
-    "Sistemas de Reynaldo Manzanilla, desarrollador de IA y automatización, que reemplazan captura manual y hojas de cálculo.",
-  "page.projects.subtitle": "Sistemas que reemplazan captura manual y hojas de cálculo.",
+    "Proyectos de Reynaldo Manzanilla: sistemas para clientes, herramientas open source e infraestructura propia.",
+  "page.projects.subtitle": "Sistemas reales, de clientes y de mi propio servidor.",
   "page.search.title": "Buscar",
   "page.search.description":
-    "Buscar proyectos y publicaciones de Reynaldo Manzanilla, desarrollador de IA y automatización.",
+    "Buscar proyectos y publicaciones de Reynaldo Manzanilla, ingeniero de soluciones de IA.",
 
   "nav.home": "Inicio",
   "nav.work": "Experiencia",
   "nav.blog": "Blog",
   "nav.projects": "Proyectos",
+  "nav.contact": "Contacto",
 
   "header.searchAria": "Buscar publicaciones y proyectos",
   "header.rssAria": "Feed RSS",
   "header.themeAria": "Cambiar tema claro y oscuro",
   "header.drawerAria": "Abrir o cerrar menú",
   "lang.toggleAria": "Cambiar idioma a inglés",
-  "brand.label": "software y sistemas",
+  "brand.label": "AI Solutions",
 
   "footer.backToTop": "Volver arriba",
   "footer.terms": "Términos",
   "footer.privacy": "Privacidad",
   "footer.rights": "Todos los derechos reservados",
 
-  "home.hero.headline":
-    "Agentes de IA y sistemas web para reducir trabajo manual.",
-  "home.hero.proof":
-    "8 sistemas entregados a negocios locales, una app publicada en Google Play y un servidor propio con dos GPU P100 para modelos de código abierto.",
+  "home.hero.greeting": "Hola, soy",
+  "home.hero.subtitle":
+    "Ingeniero de Soluciones de IA. Construyo y despliego software a medida.",
   "home.cta.projects": "Ver proyectos",
   "home.cta.cv": "Descargar CV",
   "home.cta.contact": "Contacto",
@@ -147,14 +155,14 @@ const es: Record<string, string> = {
   "home.allPosts": "Todas las publicaciones",
   "home.recentProjects": "Proyectos recientes",
   "home.allProjects": "Todos los proyectos",
-  "home.skills": "Tecnologías que uso",
+  "home.skills": "Tecnologías y forma de trabajo",
   "home.builtNote": "Este portafolio está hecho con Astro y Django.",
   "home.connect": "Contacto",
   "home.connectText":
-    "Disponible para puestos remotos junior y proyectos freelance. Tizimín, Yucatán (UTC-6). Respondo en menos de 24 h.",
+    "Abierto a posiciones remotas de ingeniería de soluciones, backend Python o plataforma, y a proyectos freelance. Tizimín, Yucatán (UTC-6). Respondo en menos de 24 h.",
   "home.locationLabel": "Ubicación",
   "home.whatsappLabel": "WhatsApp",
-  "home.infrastructureTitle": "Servidor propio",
+  "home.infrastructureTitle": "Infraestructura propia",
   "home.educationTitle": "Formación",
   "home.languagesTitle": "Idiomas",
 
@@ -168,17 +176,22 @@ const es: Record<string, string> = {
   "article.stack": "Stack",
   "article.tags": "Etiquetas",
   "article.code": "Fragmentos de código",
-  "article.coverAlt": "Imagen de portada de {title}",
-  "article.galleryAlt": "Imagen {index} de {title}",
+  "article.coverAlt": "Vista de interfaz de {title}",
+  "article.galleryAlt": "Pantalla {index} de {title}",
 
   "search.placeholder": "¿Qué estás buscando?",
+  "search.hint": "Busca entre proyectos y notas técnicas, o elige un tema.",
+  "search.recent": "Proyectos y publicaciones recientes",
+  "search.noResults": "No se encontraron resultados para '{query}'.",
   "search.results": "Se encontraron {count} resultados para '{query}'",
   "search.searchPosts": "Buscar publicaciones",
   "search.searchProjects": "Buscar proyectos",
   "search.tags": "Etiquetas",
+  "search.showMoreTags": "Ver todas ({count})",
+  "search.showLessTags": "Ver menos",
   "search.showing": "Mostrando {shown} de {total} {type}",
-  "search.ascending": "Ascendente",
-  "search.descending": "Descendente",
+  "search.ascending": "Más recientes",
+  "search.descending": "Más antiguos",
   "search.clear": "Limpiar búsqueda",
   "entries.posts": "publicaciones",
   "entries.projects": "proyectos",
@@ -187,6 +200,7 @@ const es: Record<string, string> = {
   "card.project": "proyecto",
   "card.tags": "Etiquetas",
   "card.stack": "Stack",
+  "card.fallbackLangTitle": "Contenido original en español",
 
   "legal.lastUpdated": "Última actualización:",
   "legal.description": "{title} de {site}. {role}.",

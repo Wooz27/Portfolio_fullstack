@@ -10,19 +10,24 @@ interface Props {
 
 const { lang } = Astro.props
 const year = new Date().getFullYear()
-const brandText = BRAND_LABEL || translate(lang, "brand.label")
+const brandText = BRAND_LABEL || translate(lang, "brand.label") || SITE.TITLE
 const brandHref = localePath(lang, "/")
 ---
 
-<footer class="relative bg-white dark:bg-black text-black/75 dark:text-white/75">
+<footer class="relative bg-white dark:bg-black text-black/80 dark:text-white/80">
   <div class="animate">
     <section class="py-5">
       <Container size="md">
         <div class="flex items-center justify-between gap-3">
-          <a href={brandHref} class="flex items-center gap-1.5 w-fit font-semibold text-current hover:text-black dark:hover:text-white transition-colors duration-200 ease-out">
-            <svg aria-hidden="true" class="size-6 fill-current">
-              <use href="/brand.svg#brand"/>
-            </svg>
+          <a href={brandHref} class="flex items-center gap-2 w-fit font-semibold text-current hover:text-black dark:hover:text-white transition-colors duration-200 ease-out">
+            <img
+              src="/logo-mark.webp"
+              alt=""
+              aria-hidden="true"
+              width="36"
+              height="36"
+              class="size-9 shrink-0 rounded-full object-cover ring-1 ring-black/15 dark:ring-white/25"
+            />
             <span>{brandText}</span>
           </a>
           <button type="button" id="back-to-top" aria-label={translate(lang, "footer.backToTop")} class="group flex w-fit p-1.5 gap-1.5 text-sm items-center border rounded hover:bg-black/5 hover:dark:bg-white/10 border-black/15 dark:border-white/20 transition-colors duration-200 ease-out">

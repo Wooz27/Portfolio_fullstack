@@ -14,10 +14,12 @@ interface Props {
 }
 
 const { lang, title, description } = Astro.props
-const role = translate(lang, "site.role")
+const tabTagline = translate(lang, "site.tabTagline")
 const homeTitle = translate(lang, "page.home.title")
 const documentTitle =
-  title === homeTitle ? `${SITE.TITLE} | ${role}` : `${title} | ${SITE.TITLE} | ${role}`
+  title === homeTitle
+    ? `${SITE.TITLE}, ${tabTagline}`
+    : `${title}, ${SITE.TITLE}`
 ---
 
 <!doctype html>

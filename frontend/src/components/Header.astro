@@ -1,5 +1,5 @@
 ---
-import { LINKS, BRAND_LABEL } from "@consts"
+import { SITE, LINKS, BRAND_LABEL } from "@consts"
 import { cn } from "@lib/utils"
 import { translate, type Lang } from "@i18n"
 import { localePath, normalizeBasePath, switchLocalePath } from "@lib/routes"
@@ -14,49 +14,59 @@ const basePath = normalizeBasePath(Astro.url.pathname)
 const firstSegment =
   basePath === "/" ? "/" : `/${basePath.split("/")[1]}`
 const otherLang: Lang = lang === "en" ? "es" : "en"
-const brandText = BRAND_LABEL || translate(lang, "brand.label")
+const brandText = BRAND_LABEL || translate(lang, "brand.label") || SITE.TITLE
 const brandHref = localePath(lang, "/")
+const contactHref = `${localePath(lang, "/")}#contact`
 ---
 
-<header id="header" class="fixed top-0 w-full h-16 z-50 text-black/75 dark:text-white/75">
-  <Container size="md">
-    <div class="relative h-full w-full">
-      <div class="absolute left-0 top-1/2 -translate-y-1/2 flex gap-1 font-semibold">
-        <a href={brandHref} class="flex items-center gap-1.5 text-current hover:text-black dark:hover:text-white transition-colors duration-200 ease-out">
-          <svg aria-hidden="true" class="size-6 fill-current">
-            <use href="/brand.svg#brand"></use>
-          </svg>
-          <div>{brandText}</div>
+<header id="header" class="fixed top-0 w-full h-16 z-50 text-black/80 dark:text-white/85">
+  <Container size="lg">
+    <div class="flex h-full w-full items-center justify-between gap-4">
+      <div class="flex shrink-0 items-center font-semibold">
+        <a href={brandHref} class="flex items-center gap-2 text-current hover:text-black dark:hover:text-white transition-colors duration-200 ease-out">
+          <img
+            src="/logo-mark.webp"
+            alt=""
+            aria-hidden="true"
+            width="36"
+            height="36"
+            class="size-9 shrink-0 rounded-full object-cover ring-1 ring-black/15 dark:ring-white/25"
+          />
+          <span class="whitespace-nowrap">{brandText}</span>
         </a>
       </div>
 
-      <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-        <nav class="hidden md:flex items-center justify-center text-sm gap-1" aria-label={lang === "es" ? "Navegación principal" : "Main navigation"}>
-          {
-            LINKS.map((LINK) => {
-              const isActive = firstSegment === normalizeBasePath(LINK.HREF)
-              return (
-                <a
-                  href={localePath(lang, LINK.HREF)}
-                  aria-current={isActive ? "page" : undefined}
-                  class={cn(
-                    "h-8 rounded-full px-3 text-current",
-                    "flex items-center justify-center",
-                    "transition-colors duration-200 ease-out",
-                    isActive
-                      ? "bg-black dark:bg-white text-white dark:text-black"
-                      : "hover:bg-black/5 dark:hover:bg-white/20 hover:text-black dark:hover:text-white"
-                  )}
-                >
-                  {translate(lang, LINK.KEY)}
-                </a>
-              )
-            })
-          }
-        </nav>
-      </div>
+      <nav class="hidden md:flex items-center justify-center text-sm gap-1" aria-label={lang === "es" ? "Navegación principal" : "Main navigation"}>
+        {
+          LINKS.map((LINK) => {
+            const isActive = firstSegment === normalizeBasePath(LINK.HREF)
+            return (
+              <a
+                href={localePath(lang, LINK.HREF)}
+                aria-current={isActive ? "page" : undefined}
+                class={cn(
+                  "h-8 rounded-full px-3 text-current whitespace-nowrap",
+                  "flex items-center justify-center",
+                  "transition-colors duration-200 ease-out",
+                  isActive
+                    ? "bg-black dark:bg-white text-white dark:text-black"
+                    : "hover:bg-black/5 dark:hover:bg-white/20 hover:text-black dark:hover:text-white"
+                )}
+              >
+                {translate(lang, LINK.KEY)}
+              </a>
+            )
+          })
+        }
+        <a
+          href={contactHref}
+          class="h-8 rounded-full px-3 text-current whitespace-nowrap flex items-center justify-center transition-colors duration-200 ease-out hover:bg-black/5 dark:hover:bg-white/20 hover:text-black dark:hover:text-white"
+        >
+          {translate(lang, "nav.contact")}
+        </a>
+      </nav>
 
-      <div class="buttons absolute right-0 top-1/2 -translate-y-1/2 flex gap-1">
+      <div class="buttons flex shrink-0 items-center gap-1.5">
         <a
           href={localePath(lang, "/search")}
           aria-label={translate(lang, "header.searchAria")}
@@ -66,7 +76,7 @@ const brandHref = localePath(lang, "/")
             "size-9 rounded-full p-2 items-center justify-center",
             "bg-transparent hover:bg-black/5 dark:hover:bg-white/20",
             "stroke-current hover:stroke-black hover:dark:stroke-white",
-            "border border-black/10 dark:border-white/25",
+            "border border-black/15 dark:border-white/25",
             "transition-colors duration-200 ease-out",
             firstSegment === "/search"
               ? "pointer-events-none bg-black dark:bg-white text-white dark:text-black"
@@ -88,7 +98,7 @@ const brandHref = localePath(lang, "/")
             "size-9 rounded-full p-2 items-center justify-center",
             "bg-transparent hover:bg-black/5 dark:hover:bg-white/20",
             "stroke-current hover:stroke-black hover:dark:stroke-white",
-            "border border-black/10 dark:border-white/25",
+            "border border-black/15 dark:border-white/25",
             "transition-colors duration-200 ease-out"
           )}
         >
@@ -106,7 +116,7 @@ const brandHref = localePath(lang, "/")
             "size-9 rounded-full p-2 items-center justify-center",
             "bg-transparent hover:bg-black/5 dark:hover:bg-white/20",
             "stroke-current hover:stroke-black hover:dark:stroke-white",
-            "border border-black/10 dark:border-white/25",
+            "border border-black/15 dark:border-white/25",
             "transition-colors duration-200 ease-out"
           )}
         >
@@ -128,7 +138,7 @@ const brandHref = localePath(lang, "/")
             "size-9 rounded-full items-center justify-center",
             "bg-transparent hover:bg-black/5 dark:hover:bg-white/20",
             "text-current hover:text-black dark:hover:text-white",
-            "border border-black/10 dark:border-white/25",
+            "border border-black/15 dark:border-white/25",
             "transition-colors duration-200 ease-out",
             "text-xs font-semibold"
           )}
@@ -147,7 +157,7 @@ const brandHref = localePath(lang, "/")
             "size-9 rounded-full p-2 items-center justify-center",
             "bg-transparent hover:bg-black/5 dark:hover:bg-white/20",
             "stroke-current hover:stroke-black hover:dark:stroke-white",
-            "border border-black/10 dark:border-white/25",
+            "border border-black/15 dark:border-white/25",
             "transition-colors duration-200 ease-out"
           )}
         >

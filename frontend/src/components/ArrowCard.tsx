@@ -33,19 +33,27 @@ export default function ArrowCard(props: Props) {
       <div class="w-full min-w-0 group-hover:text-black group-hover:dark:text-white blend">
         <div class="flex flex-wrap items-center gap-2">
           {props.pill && (
-            <div class="text-sm capitalize px-2 py-0.5 rounded-full border border-black/15 dark:border-white/25">
+            <div class="text-xs font-medium capitalize px-2 py-0.5 rounded-full border border-black/20 dark:border-white/25 text-black/80 dark:text-white/85">
               {translate(props.lang, props.entry.collection === "blog" ? "card.post" : "card.project")}
             </div>
           )}
-          <div class="text-sm uppercase text-black/65 dark:text-white/65">
+          <div class="text-xs font-medium uppercase tracking-wide text-black/75 dark:text-white/80">
             {formatDate(props.entry.data.date, props.lang)}
           </div>
+          {props.entry.data.isFallbackEs && (
+            <span
+              title={translate(props.lang, "card.fallbackLangTitle")}
+              class="text-[11px] font-semibold uppercase px-1.5 py-0.5 rounded border border-black/20 dark:border-white/25 text-black/75 dark:text-white/80"
+            >
+              ES
+            </span>
+          )}
         </div>
         <div class="font-semibold mt-2.5 text-black dark:text-white line-clamp-2">
           {props.entry.data.title}
         </div>
 
-        <div class="text-sm mt-1 line-clamp-2">
+        <div class="text-sm mt-1 line-clamp-2 text-black/80 dark:text-white/80">
           {props.entry.data.summary}
         </div>
 
@@ -55,8 +63,8 @@ export default function ArrowCard(props: Props) {
               <li
                 class={
                   chip.kind === "tag"
-                    ? "text-xs uppercase py-0.5 px-2 rounded bg-black/5 dark:bg-white/15 text-black/75 dark:text-white/80"
-                    : "text-xs uppercase py-0.5 px-2 rounded border border-black/15 dark:border-white/20 text-black/70 dark:text-white/75"
+                    ? "text-xs font-medium uppercase py-0.5 px-2 rounded bg-black/8 dark:bg-white/15 text-black/80 dark:text-white/85"
+                    : "text-xs font-medium uppercase py-0.5 px-2 rounded border border-black/20 dark:border-white/25 text-black/80 dark:text-white/85"
                 }
                 title={chip.label}
               >
