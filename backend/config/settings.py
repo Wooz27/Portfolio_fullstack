@@ -1,6 +1,8 @@
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Load root .env automatically in local dev (fills missing or empty env vars)
@@ -16,12 +18,21 @@ if _root_env.exists():
         if _key and not os.environ.get(_key):
             os.environ[_key] = _val
 
-SECRET_KEY = os.environ.get(
-    "SECRET_KEY",
-    "django-insecure-dev-change-me",
-)
+DEBUG = os.environ.get("DEBUG", "0").lower() in ("1", "true", "yes")
 
-DEBUG = os.environ.get("DEBUG", "1").lower() in ("1", "true", "yes")
+SECRET_KEY = os.environ.get("SECRET_KEY", "").strip()
+if not DEBUG:
+    if (
+        not SECRET_KEY
+        or len(SECRET_KEY) < 50
+        or SECRET_KEY.startswith("django-insecure-")
+        or SECRET_KEY == "cambia-esta-clave-por-una-larga-y-aleatoria"
+    ):
+        raise ImproperlyConfigured(
+            "SECRET_KEY debe configurarse con al menos 50 caracteres aleatorios cuando DEBUG=0."
+        )
+elif not SECRET_KEY:
+    SECRET_KEY = "django-insecure-dev-only-change-me"
 
 ALLOWED_HOSTS = [
     host.strip()
@@ -51,6 +62,7 @@ MIDDLEWARE = [
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -88,12 +100,33 @@ if _site_url.startswith(("http://", "https://")) and _site_url not in CSRF_TRUST
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 USE_X_FORWARDED_HOST = True
 
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = "DENY"
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    LANGUAGE_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    # Cloudflare Tunnel terminates TLS and speaks HTTP internally to Nginx/Astro SSR;
+    # keep False unless every internal caller forwards X-Forwarded-Proto: https.
+    SECURE_SSL_REDIRECT = os.environ.get("SECURE_SSL_REDIRECT", "0").lower() in (
+        "1",
+        "true",
+        "yes",
+    )
+
 ROOT_URLCONF = "config.urls"
 
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -133,7 +166,17 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-LANGUAGE_CODE = "en-us"
+LANGUAGE_CODE = "es"
+
+LANGUAGES = [
+    ("es", "Español"),
+    ("en", "English"),
+]
+
+LOCALE_PATHS = [BASE_DIR / "locale"]
+
+LANGUAGE_COOKIE_NAME = "django_language"
+LANGUAGE_COOKIE_SAMESITE = "Lax"
 
 TIME_ZONE = "UTC"
 
@@ -159,7 +202,16 @@ MEDIA_ROOT = BASE_DIR / "media"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 REST_FRAMEWORK = {
+    "DEFAULT_THROTTLE_CLASSES": [
+        "assistant.throttling.CloudflareAnonRateThrottle",
+    ],
     "DEFAULT_THROTTLE_RATES": {
+        "anon": os.environ.get("API_ANON_RATE_LIMIT", "300/min"),
         "assistant": os.environ.get("ASSISTANT_RATE_LIMIT", "12/min"),
+        "assistant_daily": os.environ.get("ASSISTANT_DAILY_LIMIT", "60/day"),
     },
 }
+if not DEBUG:
+    REST_FRAMEWORK["DEFAULT_RENDERER_CLASSES"] = [
+        "rest_framework.renderers.JSONRenderer",
+    ]

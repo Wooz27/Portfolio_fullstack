@@ -3,13 +3,22 @@ import logging
 
 from django.http import StreamingHttpResponse
 from rest_framework import status
+from rest_framework.permissions import AllowAny
 from rest_framework.renderers import BaseRenderer, JSONRenderer
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .agent import chat_with_assistant, get_assistant_status, stream_assistant_chat
+from .agent import (
+    chat_with_assistant,
+    get_assistant_status,
+    is_llm_configured,
+    stream_assistant_chat,
+)
 from .serializers import ChatRequestSerializer
-from .throttling import CloudflareScopedRateThrottle
+from .throttling import (
+    CloudflareAssistantBurstThrottle,
+    CloudflareAssistantDailyThrottle,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -25,18 +34,19 @@ class EventStreamRenderer(BaseRenderer):
         return json.dumps(data, ensure_ascii=False)
 
 
-def _sse(event: str, payload: dict) -> str:
-    return f"event: {event}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n"
-
-
 class AssistantStatusView(APIView):
+    permission_classes = [AllowAny]
+
     def get(self, request):
-        return Response(get_assistant_status())
+        if request.user and request.user.is_authenticated and request.user.is_staff:
+            return Response(get_assistant_status())
+        return Response({"name": "Lila", "online": is_llm_configured()})
 
 
 class AssistantChatView(APIView):
-    throttle_classes = [CloudflareScopedRateThrottle]
-    throttle_scope = "assistant"
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = [CloudflareAssistantBurstThrottle, CloudflareAssistantDailyThrottle]
 
     def post(self, request):
         serializer = ChatRequestSerializer(data=request.data)
@@ -55,9 +65,9 @@ class AssistantChatView(APIView):
                 return Response(
                     {
                         "detail": (
-                            "El asistente aún no tiene configuradas las credenciales LLM_API_KEY / LLM_BASE_URL."
+                            "Lila aún no está configurada en el servidor."
                             if data["lang"] == "es"
-                            else "The assistant is not configured yet (missing LLM_API_KEY / LLM_BASE_URL)."
+                            else "Lila is not configured on the server yet."
                         )
                     },
                     status=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -68,9 +78,9 @@ class AssistantChatView(APIView):
             return Response(
                 {
                     "detail": (
-                        "No se pudo obtener respuesta del asistente en este momento."
+                        "No se pudo obtener respuesta en este momento."
                         if data["lang"] == "es"
-                        else "Could not get a response from the assistant right now."
+                        else "Could not get a response right now."
                     )
                 },
                 status=status.HTTP_502_BAD_GATEWAY,
@@ -80,9 +90,10 @@ class AssistantChatView(APIView):
 
 
 class AssistantChatStreamView(APIView):
+    authentication_classes = []
+    permission_classes = [AllowAny]
     renderer_classes = [EventStreamRenderer, JSONRenderer]
-    throttle_classes = [CloudflareScopedRateThrottle]
-    throttle_scope = "assistant"
+    throttle_classes = [CloudflareAssistantBurstThrottle, CloudflareAssistantDailyThrottle]
 
     def post(self, request):
         serializer = ChatRequestSerializer(data=request.data)
@@ -103,12 +114,16 @@ class AssistantChatStreamView(APIView):
             except RuntimeError as exc:
                 if str(exc) == "LLM_NOT_CONFIGURED":
                     msg = (
-                        "Falta configurar LLM_API_KEY / LLM_BASE_URL en el backend."
+                        "Lila aún no está configurada en el servidor."
                         if lang == "es"
-                        else "LLM_API_KEY / LLM_BASE_URL is not configured in the backend."
+                        else "Lila is not configured on the server yet."
                     )
                 else:
-                    msg = str(exc)
+                    msg = (
+                        "No se pudo completar la respuesta en este momento."
+                        if lang == "es"
+                        else "Could not complete the response right now."
+                    )
                 yield _sse("error", {"detail": msg})
             except Exception as exc:
                 logger.exception("Assistant stream failed: %s", exc)
@@ -126,3 +141,7 @@ class AssistantChatStreamView(APIView):
         response["Cache-Control"] = "no-cache"
         response["X-Accel-Buffering"] = "no"
         return response
+
+
+def _sse(event: str, payload: dict) -> str:
+    return f"event: {event}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n"

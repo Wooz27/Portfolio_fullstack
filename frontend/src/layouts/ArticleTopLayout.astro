@@ -37,6 +37,15 @@ const backKey = collection === "blog" ? "article.backToBlog" : "article.backToPr
 const backHref = lang === "es" ? `/es/${collection}/` : `/${collection}/`
 const stackLower = new Set(stack.map((item) => item.trim().toLowerCase()))
 const distinctTags = tags.filter((tag) => !stackLower.has(tag.trim().toLowerCase()))
+
+const safeExternalUrl = (url?: string | null): string | null => {
+  if (!url) return null
+  const trimmed = url.trim()
+  return /^https?:\/\//i.test(trimmed) ? trimmed : null
+}
+
+const safeDemoUrl = safeExternalUrl(demoUrl)
+const safeRepoUrl = safeExternalUrl(repoUrl)
 ---
 
 <div>
@@ -112,10 +121,10 @@ const distinctTags = tags.filter((tag) => !stackLower.has(tag.trim().toLowerCase
     </div>
   )}
 
-  {(demoUrl || repoUrl) && (
+  {(safeDemoUrl || safeRepoUrl) && (
     <div class="mt-4 flex flex-wrap gap-2">
-      {demoUrl && (
-        <a href={demoUrl} target="_blank" rel="noopener noreferrer" class="group flex gap-2 items-center px-3 py-1.5 truncate rounded text-xs md:text-sm lg:text-base border border-black/25 dark:border-white/25 hover:bg-black/5 hover:dark:bg-white/15 blend">
+      {safeDemoUrl && (
+        <a href={safeDemoUrl} target="_blank" rel="noopener noreferrer" class="group flex gap-2 items-center px-3 py-1.5 truncate rounded text-xs md:text-sm lg:text-base border border-black/25 dark:border-white/25 hover:bg-black/5 hover:dark:bg-white/15 blend">
           <svg aria-hidden="true" class="size-4">
             <use href="/ui.svg#globe" class="fill-current group-hover:fill-black group-hover:dark:fill-white blend"/>
           </svg>
@@ -124,8 +133,8 @@ const distinctTags = tags.filter((tag) => !stackLower.has(tag.trim().toLowerCase
           </span>
         </a>
       )}
-      {repoUrl && (
-        <a href={repoUrl} target="_blank" rel="noopener noreferrer" class="group flex gap-2 items-center px-3 py-1.5 truncate rounded text-xs md:text-sm lg:text-base border border-black/25 dark:border-white/25 hover:bg-black/5 hover:dark:bg-white/15 blend">
+      {safeRepoUrl && (
+        <a href={safeRepoUrl} target="_blank" rel="noopener noreferrer" class="group flex gap-2 items-center px-3 py-1.5 truncate rounded text-xs md:text-sm lg:text-base border border-black/25 dark:border-white/25 hover:bg-black/5 hover:dark:bg-white/15 blend">
           <svg aria-hidden="true" class="size-4">
             <use href="/ui.svg#link" class="fill-current group-hover:fill-black group-hover:dark:fill-white blend"/>
           </svg>

@@ -1,6 +1,15 @@
 from django.contrib import admin
-from .models import  Tag, Stack
+
+from .models import Tag, Stack
 
 
-admin.site.register(Stack)
-admin.site.register(Tag)
+@admin.register(Tag)
+class TagAdmin(admin.ModelAdmin):
+    search_fields = ("name",)
+    ordering = ("name",)
+
+
+@admin.register(Stack)
+class StackAdmin(admin.ModelAdmin):
+    search_fields = ("name",)
+    ordering = ("name",)

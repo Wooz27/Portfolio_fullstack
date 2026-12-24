@@ -21,7 +21,18 @@ from pypdf import PdfReader
 
 logger = logging.getLogger(__name__)
 
-RAG_DIR = Path(settings.MEDIA_ROOT) / "rag"
+
+def _rag_dir() -> Path:
+    explicit = os.environ.get("RAG_DATA_DIR", "").strip()
+    if explicit:
+        return Path(explicit)
+    sqlite_path = os.environ.get("SQLITE_PATH", "").strip()
+    if sqlite_path:
+        return Path(sqlite_path).parent / "rag"
+    return Path(settings.BASE_DIR) / "data" / "rag"
+
+
+RAG_DIR = _rag_dir()
 CHUNKS_PATH = RAG_DIR / "chunks.json"
 INDEX_PATH = RAG_DIR / "index.json"
 MANIFEST_PATH = RAG_DIR / "manifest.json"

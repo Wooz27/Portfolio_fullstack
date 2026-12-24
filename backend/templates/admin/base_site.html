@@ -1,0 +1,62 @@
+{% extends "admin/base.html" %}
+{% load i18n %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} {% endif %}{{ title }} {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  .admin-lang-form {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-inline-start: 10px;
+    vertical-align: middle;
+  }
+  .admin-lang-btn {
+    background: transparent;
+    color: var(--header-link-color);
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    opacity: 0.72;
+    line-height: 1.4;
+  }
+  .admin-lang-btn:hover,
+  .admin-lang-btn.is-active {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.16);
+  }
+</style>
+{% endblock %}
+
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}">{{ site_header|default:_('Django administration') }}</a></div>
+{% if user.is_anonymous %}
+  {% get_current_language as CURRENT_LANG %}
+  <form action="{% url 'set_language' %}" method="post" class="admin-lang-form" aria-label="{% translate 'Language' %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button type="submit" name="language" value="es" class="admin-lang-btn{% if CURRENT_LANG|slice:':2' == 'es' %} is-active{% endif %}">ES</button>
+    <button type="submit" name="language" value="en" class="admin-lang-btn{% if CURRENT_LANG|slice:':2' == 'en' %} is-active{% endif %}">EN</button>
+  </form>
+  {% include "admin/color_theme_toggle.html" %}
+{% endif %}
+{% endblock %}
+
+{% block userlinks %}
+  {{ block.super }}
+  {% get_current_language as CURRENT_LANG %}
+  <form action="{% url 'set_language' %}" method="post" class="admin-lang-form" aria-label="{% translate 'Language' %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button type="submit" name="language" value="es" class="admin-lang-btn{% if CURRENT_LANG|slice:':2' == 'es' %} is-active{% endif %}">ES</button>
+    <button type="submit" name="language" value="en" class="admin-lang-btn{% if CURRENT_LANG|slice:':2' == 'en' %} is-active{% endif %}">EN</button>
+  </form>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

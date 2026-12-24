@@ -1,5 +1,6 @@
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 
 class AppAdsEntry(models.Model):
@@ -8,8 +9,9 @@ class AppAdsEntry(models.Model):
         RESELLER = "RESELLER", "RESELLER"
 
     label = models.CharField(
+        _("Label"),
         max_length=150,
-        help_text="Nombre descriptivo (ej. AdMob - Himnario).",
+        help_text=_("Descriptive name (e.g. AdMob - Himnario)."),
     )
     project = models.ForeignKey(
         "projects.Project",
@@ -17,37 +19,42 @@ class AppAdsEntry(models.Model):
         null=True,
         blank=True,
         related_name="app_ads_entries",
-        help_text="Proyecto/app asociada (opcional, solo referencia interna).",
+        verbose_name=_("Project"),
+        help_text=_("Associated project/app (optional, internal reference only)."),
     )
     ad_system_domain = models.CharField(
+        _("Ad system domain"),
         max_length=200,
         default="google.com",
-        help_text="Dominio de la red de anuncios (ej. google.com).",
+        help_text=_("Ad network domain (e.g. google.com)."),
     )
     publisher_id = models.CharField(
+        _("Publisher ID"),
         max_length=200,
-        help_text="ID de editor (ej. pub-1056480748426790).",
+        help_text=_("Publisher ID (e.g. pub-1056480748426790)."),
     )
     relationship = models.CharField(
+        _("Relationship"),
         max_length=20,
         choices=Relationship.choices,
         default=Relationship.DIRECT,
     )
     certification_id = models.CharField(
+        _("Certification ID"),
         max_length=100,
         blank=True,
         default="f08c47fec0942fa0",
-        help_text="TAG Certification Authority ID (opcional; en Google AdMob es f08c47fec0942fa0).",
+        help_text=_("TAG Certification Authority ID (optional; Google AdMob uses f08c47fec0942fa0)."),
     )
-    active = models.BooleanField(default=True)
-    notes = models.TextField(blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    active = models.BooleanField(_("Active"), default=True)
+    notes = models.TextField(_("Notes"), blank=True)
+    created_at = models.DateTimeField(_("Created at"), auto_now_add=True)
+    updated_at = models.DateTimeField(_("Updated at"), auto_now=True)
 
     class Meta:
         ordering = ("ad_system_domain", "publisher_id", "id")
-        verbose_name = "Entrada app-ads.txt"
-        verbose_name_plural = "Entradas app-ads.txt"
+        verbose_name = _("app-ads.txt entry")
+        verbose_name_plural = _("app-ads.txt entries")
 
     def clean(self):
         self.ad_system_domain = self.ad_system_domain.strip().lower()
@@ -58,7 +65,7 @@ class AppAdsEntry(models.Model):
             val = getattr(self, field_name)
             if any(ch in val for ch in (",", "\n", "\r", " ")):
                 raise ValidationError(
-                    {field_name: "No debe contener comas, espacios ni saltos de línea."}
+                    {field_name: _("Must not contain commas, spaces, or line breaks.")}
                 )
 
     def to_iab_line(self) -> str:

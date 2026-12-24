@@ -14,6 +14,8 @@ class ChatRequestSerializer(serializers.Serializer):
 
     def validate_thread_id(self, value: str) -> str:
         clean = value.strip()
-        if clean and not re.fullmatch(r"[A-Za-z0-9_-]{4,64}", clean):
-            raise serializers.ValidationError("Invalid thread_id format.")
+        if clean and not re.fullmatch(r"[A-Za-z0-9_-]{16,64}", clean):
+            raise serializers.ValidationError(
+                "Invalid thread_id format (must be 16-64 alphanumeric/hyphen chars)."
+            )
         return clean

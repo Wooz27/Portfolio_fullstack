@@ -1,0 +1,257 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: portfolio-backend\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-24 16:55+0000\n"
+"PO-Revision-Date: 2026-12-24 16:55+0000\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "AI Solutions Admin"
+msgstr "AI Solutions Admin"
+
+msgid "Portfolio Administration"
+msgstr "Administración del portafolio"
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Blog"
+msgstr "Blog"
+
+msgid "Projects"
+msgstr "Proyectos"
+
+msgid "Project"
+msgstr "Proyecto"
+
+msgid "Work Experience"
+msgstr "Experiencia laboral"
+
+msgid "Work experience"
+msgstr "Experiencia laboral"
+
+msgid "Tags & Stack"
+msgstr "Etiquetas y tecnologías"
+
+msgid "Tag"
+msgstr "Etiqueta"
+
+msgid "Tags"
+msgstr "Etiquetas"
+
+msgid "Technology"
+msgstr "Tecnología"
+
+msgid "Technologies"
+msgstr "Tecnologías"
+
+msgid "Lila RAG Assistant"
+msgstr "Asistente RAG Lila"
+
+msgid "App-ads.txt (AdMob / Play Store)"
+msgstr "App-ads.txt (AdMob / Play Store)"
+
+msgid "Post"
+msgstr "Artículo"
+
+msgid "Posts"
+msgstr "Artículos"
+
+msgid "Image"
+msgstr "Imagen"
+
+msgid "Images"
+msgstr "Imágenes"
+
+msgid "Image file"
+msgstr "Archivo de imagen"
+
+msgid "Code fragment"
+msgstr "Fragmento de código"
+
+msgid "Code fragments"
+msgstr "Fragmentos de código"
+
+msgid "Title"
+msgstr "Título"
+
+msgid "Title (ES)"
+msgstr "Título (ES)"
+
+msgid "Title (EN)"
+msgstr "Título (EN)"
+
+msgid "Summary (ES)"
+msgstr "Resumen (ES)"
+
+msgid "Summary (EN)"
+msgstr "Resumen (EN)"
+
+msgid "Content"
+msgstr "Contenido"
+
+msgid "Content (ES)"
+msgstr "Contenido (ES)"
+
+msgid "Content (EN)"
+msgstr "Contenido (EN)"
+
+msgid "Stack"
+msgstr "Tecnologías"
+
+msgid "Slug"
+msgstr "Slug"
+
+msgid "Draft"
+msgstr "Borrador"
+
+msgid "Created at"
+msgstr "Creado el"
+
+msgid "Updated at"
+msgstr "Actualizado el"
+
+msgid "Code"
+msgstr "Código"
+
+msgid "Client"
+msgstr "Cliente"
+
+msgid "Open Source"
+msgstr "Código Abierto"
+
+msgid "Own Tools"
+msgstr "Herramientas Propias"
+
+msgid "Date"
+msgstr "Fecha"
+
+msgid "Type"
+msgstr "Tipo"
+
+msgid "Demo URL"
+msgstr "URL de demo"
+
+msgid "Repository URL"
+msgstr "URL del repositorio"
+
+msgid "Company"
+msgstr "Empresa"
+
+msgid "Role (ES)"
+msgstr "Puesto (ES)"
+
+msgid "Role (EN)"
+msgstr "Puesto (EN)"
+
+msgid "Start date"
+msgstr "Fecha de inicio"
+
+msgid "End date"
+msgstr "Fecha de fin"
+
+msgid "Description (ES)"
+msgstr "Descripción (ES)"
+
+msgid "Description (EN)"
+msgstr "Descripción (EN)"
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "Spanish content"
+msgstr "Contenido en español"
+
+msgid "English content (optional)"
+msgstr "Contenido en inglés (opcional)"
+
+msgid "Classification & publishing"
+msgstr "Clasificación y publicación"
+
+msgid "Links & classification"
+msgstr "Enlaces y clasificación"
+
+msgid "CV"
+msgstr "CV"
+
+msgid "Additional note"
+msgstr "Nota adicional"
+
+msgid "Kind"
+msgstr "Tipo"
+
+msgid "File"
+msgstr "Archivo"
+
+msgid "Optional text if you do not upload a PDF/MD/TXT file."
+msgstr "Texto opcional si no subes un archivo PDF, MD o TXT."
+
+msgid "Active"
+msgstr "Activo"
+
+msgid "Knowledge document"
+msgstr "Documento de conocimiento"
+
+msgid "Knowledge documents"
+msgstr "Documentos de conocimiento"
+
+msgid "Only .pdf, .md, or .txt files are allowed."
+msgstr "Solo se permiten archivos .pdf, .md o .txt."
+
+msgid "File exceeds the maximum allowed size (10 MB)."
+msgstr "El archivo supera el tamaño máximo permitido (10 MB)."
+
+msgid "Reindex RAG knowledge base now (blogs + CV)"
+msgstr "Reindexar base RAG ahora (blogs + CV)"
+
+msgid "RAG synced: %(chunks)s chunks (%(blogs)s blogs, %(cv)s CV documents, mode=%(mode)s)."
+msgstr "RAG sincronizado: %(chunks)s chunks (%(blogs)s blogs, %(cv)s documentos de CV, modo=%(mode)s)."
+
+msgid "Label"
+msgstr "Etiqueta descriptiva"
+
+msgid "Descriptive name (e.g. AdMob - Himnario)."
+msgstr "Nombre descriptivo (ej. AdMob - Himnario)."
+
+msgid "Associated project/app (optional, internal reference only)."
+msgstr "Proyecto o app asociada (opcional, solo referencia interna)."
+
+msgid "Ad system domain"
+msgstr "Dominio de la red de anuncios"
+
+msgid "Ad network domain (e.g. google.com)."
+msgstr "Dominio de la red de anuncios (ej. google.com)."
+
+msgid "Publisher ID"
+msgstr "ID de editor"
+
+msgid "Publisher ID (e.g. pub-1056480748426790)."
+msgstr "ID de editor (ej. pub-1056480748426790)."
+
+msgid "Relationship"
+msgstr "Relación"
+
+msgid "Certification ID"
+msgstr "ID de certificación"
+
+msgid "TAG Certification Authority ID (optional; Google AdMob uses f08c47fec0942fa0)."
+msgstr "TAG Certification Authority ID (opcional; en Google AdMob es f08c47fec0942fa0)."
+
+msgid "Notes"
+msgstr "Notas"
+
+msgid "app-ads.txt entry"
+msgstr "Entrada app-ads.txt"
+
+msgid "app-ads.txt entries"
+msgstr "Entradas app-ads.txt"
+
+msgid "app-ads.txt line"
+msgstr "Línea app-ads.txt"
+
+msgid "Must not contain commas, spaces, or line breaks."
+msgstr "No debe contener comas, espacios ni saltos de línea."
