@@ -1,9 +1,10 @@
 ---
-import { SITE, SOCIALS } from "@consts"
+import { SITE, SOCIALS, BRAND_LABEL } from "@consts"
 import Container from "@components/Container.astro"
 import { translate } from "@i18n"
 
 const year = new Date().getFullYear()
+const brandText = BRAND_LABEL || translate("en", "brand.label")
 ---
 
 <footer class="relative bg-white dark:bg-black">
@@ -32,7 +33,7 @@ const year = new Date().getFullYear()
               <svg class="size-6 fill-current">
                 <use href="/brand.svg#brand"/>
               </svg>
-              {SITE.TITLE}
+              <span data-i18n={BRAND_LABEL ? undefined : "brand.label"}>{brandText}</span>
             </a>
           </div>
           <div class="flex gap-2 justify-center sm:justify-end items-center">

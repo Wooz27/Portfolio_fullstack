@@ -18,6 +18,8 @@ export const LINKS: Links = [
   { KEY: "nav.projects", HREF: "/projects" },
 ]
 
+export const BRAND_LABEL = env.PUBLIC_BRAND_LABEL || ""
+
 export const CONTACT = {
   LOCATION: env.PUBLIC_LOCATION || profile.location.es,
   PHONE: env.PUBLIC_PHONE || profile.phone,

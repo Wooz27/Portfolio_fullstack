@@ -93,7 +93,7 @@ Todo se configura en el `.env` de la raíz. En local, Astro también lee ese arc
 | `PUBLIC_API_URL` | URL completa de la API; si está vacía usa `http://localhost:<BACKEND_PORT>/api` |
 | `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS` | Configuración de Django |
 | `CORS_ALLOWED_ORIGINS` | Orígenes permitidos; si está vacío usa `http://localhost:<FRONTEND_PORT>` |
-| `PUBLIC_SITE_TITLE`, `PUBLIC_SITE_DESCRIPTION`, `PUBLIC_SITE_AUTHOR` | Metadata del sitio |
+| `PUBLIC_BRAND_LABEL`, `PUBLIC_SITE_TITLE`, `PUBLIC_SITE_DESCRIPTION`, `PUBLIC_SITE_AUTHOR` | Frase de marca y metadata del sitio |
 | `PUBLIC_EMAIL`, `PUBLIC_GITHUB_URL`, `PUBLIC_LINKEDIN_URL`, `PUBLIC_FACEBOOK_URL` y sus `*_USER`/`*_LABEL` | Datos de contacto y redes |
 | `PUBLIC_LOCATION`, `PUBLIC_PHONE` | Ubicación y teléfono mostrados en contacto |
 

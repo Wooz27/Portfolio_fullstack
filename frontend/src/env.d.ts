@@ -2,6 +2,7 @@
 /// <reference types="astro/client" />
 
 interface ImportMetaEnv {
+  readonly PUBLIC_BRAND_LABEL?: string
   readonly PUBLIC_API_URL?: string
   readonly PUBLIC_BACKEND_PORT?: string
   readonly PUBLIC_SITE_URL?: string

@@ -30,6 +30,7 @@ const en: Record<string, string> = {
   "header.themeAria": "Toggle light and dark theme",
   "header.drawerAria": "Toggle menu",
   "lang.toggleAria": "Switch language to Spanish",
+  "brand.label": "AI and automation",
 
   "footer.backToTop": "Back to top",
   "footer.systems": "All systems normal",
@@ -113,6 +114,7 @@ const es: Record<string, string> = {
   "header.themeAria": "Cambiar tema claro y oscuro",
   "header.drawerAria": "Abrir o cerrar menú",
   "lang.toggleAria": "Cambiar idioma a inglés",
+  "brand.label": "IA y automatización",
 
   "footer.backToTop": "Volver arriba",
   "footer.systems": "Todos los sistemas en orden",
