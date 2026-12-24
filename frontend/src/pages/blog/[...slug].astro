@@ -1,61 +1,15 @@
 ---
-import PageLayout from "@layouts/PageLayout.astro"
-import TopLayout from "@layouts/TopLayout.astro"
-import BottomLayout from "@layouts/BottomLayout.astro"
-import ArticleTopLayout from "@layouts/ArticleTopLayout.astro"
-import ArticleBottomLayout from "@layouts/ArticleBottomLayout.astro"
-import { getPost, getPosts, postToEntry, sortEntriesByDate, type PostListItem } from "@lib/api"
-import { marked } from "marked"
+import BlogPostPage from "@views/BlogPostPage.astro"
+import { getPosts } from "@lib/api"
 
 export async function getStaticPaths() {
   const posts = await getPosts()
   return posts.map((post) => ({
     params: { slug: post.slug },
-    props: { post },
+    props: { slug: post.slug },
   }))
 }
 
-type Props = {
-  post: PostListItem
-}
-
-const { post } = Astro.props
-const detail = await getPost(post.slug)
-const entries = sortEntriesByDate((await getPosts()).map(postToEntry))
-const index = entries.findIndex((entry) => entry.slug === detail.slug)
-const prevEntry = entries[(index - 1 + entries.length) % entries.length] ?? null
-const nextEntry = entries[(index + 1) % entries.length] ?? null
-const toNav = (entry: typeof prevEntry) =>
-  entry
-    ? { collection: entry.collection, slug: entry.slug, title: entry.data.title }
-    : null
-
-const contentHtml = await marked.parse(detail.content ?? "")
+const { slug } = Astro.props
 ---
-
-<PageLayout title={detail.title} description={detail.summary}>
-  <TopLayout>
-    <div class="animate">
-      <ArticleTopLayout
-        collection="blog"
-        title={detail.title}
-        summary={detail.summary}
-        date={detail.date}
-        contentHtml={contentHtml}
-        tags={detail.tags}
-        stack={detail.stack}
-      />
-    </div>
-  </TopLayout>
-  <BottomLayout>
-    <div class="animate">
-      <ArticleBottomLayout
-        contentHtml={contentHtml}
-        images={detail.images}
-        codeFragments={detail.code_fragments}
-        prev={toNav(prevEntry)}
-        next={toNav(nextEntry)}
-      />
-    </div>
-  </BottomLayout>
-</PageLayout>
+<BlogPostPage lang="en" slug={slug} />

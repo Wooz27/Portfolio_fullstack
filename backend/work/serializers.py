@@ -8,7 +8,16 @@ class WorkSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Work
-        fields = ("id", "company", "role", "dateStart", "dateEnd", "content")
+        fields = (
+            "id",
+            "company",
+            "role",
+            "role_en",
+            "dateStart",
+            "dateEnd",
+            "content",
+            "content_en",
+        )
 
     def get_dateEnd(self, obj):
         if obj.date_end is None:

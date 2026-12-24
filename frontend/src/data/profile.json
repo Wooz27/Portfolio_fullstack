@@ -1,5 +1,5 @@
 {
-  "name": "Reynaldo Isai Manzanilla Arjona",
+  "name": "Reynaldo Manzanilla",
   "shortName": "Reynaldo Manzanilla",
   "email": "reymanz7000@gmail.com",
   "phone": "+52 986 100 0223",
@@ -8,8 +8,8 @@
     "en": "Tizimín, Yucatán, Mexico"
   },
   "role": {
-    "es": "Desarrollador de inteligencia artificial y automatización",
-    "en": "AI and automation developer"
+    "es": "Desarrollador de IA y automatización",
+    "en": "AI & Automation Developer"
   },
   "summary": {
     "es": "Desarrollo agentes de IA y despliego modelos de lenguaje en Linux. Como desarrollador freelance, he entregado varios proyectos de software para negocios locales.",
@@ -17,12 +17,12 @@
   },
   "about": {
     "es": [
-      "Me llamo Reynaldo Isai Manzanilla Arjona. Desarrollo agentes de inteligencia artificial y despliego modelos de lenguaje en Linux.",
+      "Me llamo Reynaldo Manzanilla. Construyo agentes y sistemas web, y despliego modelos de lenguaje en Linux.",
       "Como desarrollador freelance he entregado proyectos de software para negocios locales: aplicaciones de reservas, paneles de control y automatización de reportes.",
       "Uso LangChain, LangGraph y llama.cpp. También integro APIs de OpenAI, Anthropic y Google, APIs REST y flujos de n8n."
     ],
     "en": [
-      "My name is Reynaldo Isai Manzanilla Arjona. I build AI agents and deploy language models on Linux.",
+      "My name is Reynaldo Manzanilla. I build agents and web systems, and deploy language models on Linux.",
       "As a freelance developer, I have delivered software projects for local businesses: reservation applications, control panels and report automation.",
       "I use LangChain, LangGraph and llama.cpp. I also integrate OpenAI, Anthropic and Google APIs, REST APIs and n8n workflows."
     ]
@@ -31,8 +31,8 @@
     {
       "id": "generative-ai",
       "title": {
-        "es": "IA generativa",
-        "en": "Generative AI"
+        "es": "Modelos y agentes",
+        "en": "Models and agents"
       },
       "items": [
         { "es": "LangChain", "en": "LangChain" },

@@ -16,7 +16,7 @@ class CodeFragmentInline(admin.TabularInline):
 class PostAdmin(admin.ModelAdmin):
     list_display = ("title", "draft", "created_at")
     list_filter = ("draft", "created_at", "tags")
-    search_fields = ("title", "summary")
+    search_fields = ("title", "title_en", "summary", "summary_en")
     prepopulated_fields = {"slug": ("title",)}
     filter_horizontal = ["tags", "stack"]
     inlines = [ImageInline, CodeFragmentInline]

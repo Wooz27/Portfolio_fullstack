@@ -1,6 +1,6 @@
 # Portfolio Fullstack
 
-Portafolio personal de Reynaldo Isai Manzanilla Arjona, desarrollador de inteligencia artificial y automatización. Incluye una API y panel de administración en **Django + Django REST Framework** y un frontend basado en **Astro Sphere** (Astro, Tailwind CSS y SolidJS).
+Portafolio personal de Reynaldo Manzanilla, desarrollador de IA y automatización. Incluye una API y panel de administración en **Django + Django REST Framework** y un frontend basado en **Astro Sphere** (Astro, Tailwind CSS y SolidJS).
 
 El proyecto sigue en desarrollo. El backend expone las APIs base de proyectos, blog y experiencia; el frontend ya consume esas APIs, actualiza sus dependencias principales y tiene selector de idioma español/inglés. Los proyectos reales se irán registrando uno por uno en la base de datos desde el panel o la API.
 
@@ -138,7 +138,7 @@ SITE_URL=
 PUBLIC_API_URL=
 PUBLIC_SITE_TITLE=Reynaldo Manzanilla
 PUBLIC_SITE_DESCRIPTION=Desarrollador de inteligencia artificial y automatización. Agentes de IA, modelos de lenguaje y desarrollo full stack.
-PUBLIC_SITE_AUTHOR=Reynaldo Isai Manzanilla Arjona
+PUBLIC_SITE_AUTHOR=Reynaldo Manzanilla
 PUBLIC_EMAIL=reymanz7000@gmail.com
 PUBLIC_GITHUB_URL=https://github.com/Wooz27
 PUBLIC_GITHUB_USER=Wooz27

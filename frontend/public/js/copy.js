@@ -11,6 +11,8 @@ codeBlocks.forEach((code) => {
 
   //create button
   const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.setAttribute('aria-label', document.documentElement.lang === 'es' ? 'Copiar código' : 'Copy code');
   btn.appendChild(svg);
   btn.classList.add('copy-btn');
   btn.addEventListener('click', (e) => copyCode(e));

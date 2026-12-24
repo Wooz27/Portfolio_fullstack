@@ -1,0 +1,15 @@
+---
+import LegalPage from "@views/LegalPage.astro"
+import { getCollection } from "astro:content"
+
+export async function getStaticPaths() {
+  const docs = await getCollection("legal")
+  return docs.map((doc) => ({
+    params: { slug: doc.id },
+    props: { doc },
+  }))
+}
+
+const { doc } = Astro.props
+---
+<LegalPage lang="es" doc={doc} />

@@ -1,0 +1,70 @@
+---
+import PageLayout from "@layouts/PageLayout.astro"
+import TopLayout from "@layouts/TopLayout.astro"
+import BottomLayout from "@layouts/BottomLayout.astro"
+import ArticleTopLayout from "@layouts/ArticleTopLayout.astro"
+import ArticleBottomLayout from "@layouts/ArticleBottomLayout.astro"
+import { getProject, getProjects, pickLocalized, projectToEntry, resolveMediaUrl, sortEntriesByDate, uniqueStrings } from "@lib/api"
+import { type Lang } from "@i18n"
+import { marked } from "marked"
+
+interface Props {
+  lang: Lang
+  slug: string
+}
+
+const { lang, slug } = Astro.props
+const detail = await getProject(slug)
+const images = detail.images.map((image) => ({
+  ...image,
+  file: resolveMediaUrl(image.file),
+}))
+const title = pickLocalized(detail.title, detail.title_en, lang)
+const summary = pickLocalized(detail.summary, detail.summary_en, lang)
+const content = pickLocalized(detail.content, detail.content_en, lang)
+const contentHtml = await marked.parse(content ?? "")
+const entries = sortEntriesByDate(
+  (await getProjects()).map((project) => projectToEntry(project, lang)),
+)
+const index = entries.findIndex((entry) => entry.slug === detail.slug)
+const prevEntry = entries[(index - 1 + entries.length) % entries.length] ?? null
+const nextEntry = entries[(index + 1) % entries.length] ?? null
+const toNav = (entry: typeof prevEntry) =>
+  entry
+    ? { collection: entry.collection, slug: entry.slug, title: entry.data.title }
+    : null
+const coverUrl = images[0]?.file ?? null
+const gallery = images.slice(coverUrl ? 1 : 0)
+---
+
+<PageLayout lang={lang} title={title} description={summary}>
+  <TopLayout>
+    <div class="animate">
+      <ArticleTopLayout
+        lang={lang}
+        collection="projects"
+        title={title}
+        summary={summary}
+        date={detail.date}
+        contentHtml={contentHtml}
+        tags={uniqueStrings(detail.tags)}
+        stack={uniqueStrings(detail.stack)}
+        demoUrl={detail.demoUrl}
+        repoUrl={detail.repoUrl}
+        coverUrl={coverUrl}
+      />
+    </div>
+  </TopLayout>
+  <BottomLayout>
+    <div class="animate">
+      <ArticleBottomLayout
+        lang={lang}
+        title={title}
+        contentHtml={contentHtml}
+        images={gallery}
+        prev={toNav(prevEntry)}
+        next={toNav(nextEntry)}
+      />
+    </div>
+  </BottomLayout>
+</PageLayout>

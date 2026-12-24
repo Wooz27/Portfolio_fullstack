@@ -1,0 +1,15 @@
+---
+import ProjectPostPage from "@views/ProjectPostPage.astro"
+import { getProjects } from "@lib/api"
+
+export async function getStaticPaths() {
+  const projects = await getProjects()
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { slug: project.slug },
+  }))
+}
+
+const { slug } = Astro.props
+---
+<ProjectPostPage lang="es" slug={slug} />

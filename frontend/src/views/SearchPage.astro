@@ -1,0 +1,40 @@
+---
+import PageLayout from "@layouts/PageLayout.astro"
+import TopLayout from "@layouts/TopLayout.astro"
+import BottomLayout from "@layouts/BottomLayout.astro"
+import Search from "@components/Search"
+import { getPosts, getProjects, postToEntry, projectToEntry, sortEntriesByDate } from "@lib/api"
+import { translate, type Lang } from "@i18n"
+
+interface Props {
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const t = (key: string) => translate(lang, key)
+
+const [posts, projects] = await Promise.all([getPosts(), getProjects()])
+const data = sortEntriesByDate([
+  ...posts.map((post) => postToEntry(post, lang)),
+  ...projects.map((project) => projectToEntry(project, lang)),
+])
+---
+
+<PageLayout
+  lang={lang}
+  title={t("page.search.title")}
+  description={t("page.search.description")}
+>
+  <TopLayout>
+    <div class="animate">
+      <h1 class="text-3xl font-semibold text-black dark:text-white mt-2">
+        {t("page.search.title")}
+      </h1>
+    </div>
+  </TopLayout>
+  <BottomLayout>
+    <div class="animate">
+      <Search client:load data={data} lang={lang} />
+    </div>
+  </BottomLayout>
+</PageLayout>

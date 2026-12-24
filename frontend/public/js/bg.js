@@ -20,6 +20,7 @@
   }
 
   function initBG() {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const particlesSmall = generateParticles(1000);
     const particlesMedium = generateParticles(500);
     const particlesLarge = generateParticles(250);
@@ -33,7 +34,7 @@
       height: 1px;
       border-radius: 50%;
       box-shadow: ${particlesSmall};
-      animation: animStar 50s linear infinite;
+      ${reduceMotion ? '' : 'animation: animateParticle 50s linear infinite;'}
       `;
     }
 
@@ -43,7 +44,7 @@
       height: 1.5px;
       border-radius: 50%;
       box-shadow: ${particlesMedium};
-      animation: animateParticle 100s linear infinite;
+      ${reduceMotion ? '' : 'animation: animateParticle 100s linear infinite;'}
       `;
     }
 
@@ -53,7 +54,7 @@
       height: 2px;
       border-radius: 50%;
       box-shadow: ${particlesLarge};
-      animation: animateParticle 150s linear infinite;
+      ${reduceMotion ? '' : 'animation: animateParticle 150s linear infinite;'}
       `;
     }
 

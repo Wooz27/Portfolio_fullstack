@@ -11,7 +11,7 @@ class ImageInline(admin.TabularInline):
 class ProjectAdmin(admin.ModelAdmin):
     list_display = ("title", "type", "date", "draft")
     list_filter = ("type", "draft", "tags")
-    search_fields = ("title", "summary", "content")
+    search_fields = ("title", "title_en", "summary", "summary_en", "content")
     prepopulated_fields = {"slug": ("title",)}
     filter_horizontal = ["tags", "stack"]
     inlines = [ImageInline]

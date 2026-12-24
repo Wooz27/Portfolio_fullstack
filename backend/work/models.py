@@ -7,6 +7,8 @@ class Work(models.Model):
     date_start = models.DateField()
     date_end = models.DateField(blank=True, null=True)
     content = models.TextField(blank=True)
+    role_en = models.CharField("role (EN)", max_length=200, blank=True)
+    content_en = models.TextField("content (EN)", blank=True)
 
     def __str__(self):
         return f"{self.role} - {self.company}"

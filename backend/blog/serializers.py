@@ -21,7 +21,18 @@ class PostListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Post
-        fields = ("id", "slug", "title", "summary", "date", "tags", "stack", "draft")
+        fields = (
+            "id",
+            "slug",
+            "title",
+            "title_en",
+            "summary",
+            "summary_en",
+            "date",
+            "tags",
+            "stack",
+            "draft",
+        )
 
 
 class PostDetailSerializer(serializers.ModelSerializer):
@@ -37,9 +48,12 @@ class PostDetailSerializer(serializers.ModelSerializer):
             "id",
             "slug",
             "title",
+            "title_en",
             "summary",
+            "summary_en",
             "date",
             "content",
+            "content_en",
             "tags",
             "stack",
             "draft",

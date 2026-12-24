@@ -1,17 +1,18 @@
 import rss from "@astrojs/rss"
 import { getPosts, getProjects, postToEntry, projectToEntry, sortEntriesByDate } from "@lib/api"
 import { SITE } from "@consts"
+import { translate } from "@i18n"
 
 export async function GET(context: { site: string }) {
   const [posts, projects] = await Promise.all([getPosts(), getProjects()])
   const entries = sortEntriesByDate([
-    ...posts.map(postToEntry),
-    ...projects.map(projectToEntry),
+    ...posts.map((post) => postToEntry(post, "en")),
+    ...projects.map((project) => projectToEntry(project, "en")),
   ])
 
   return rss({
     title: SITE.TITLE,
-    description: SITE.DESCRIPTION,
+    description: translate("en", "site.role") + " · " + SITE.DESCRIPTION,
     site: context.site,
     items: entries.map((entry) => ({
       title: entry.data.title,

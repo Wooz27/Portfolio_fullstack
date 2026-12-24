@@ -1,24 +1,25 @@
 ---
+import type { Lang } from "@i18n"
+import { localePath, normalizeBasePath } from "@lib/routes"
+
 interface Props {
   title: string
   description: string
+  lang: Lang
   image?: string
-  titleKey?: string
-  descriptionKey?: string
 }
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site)
+const { title, description, lang, image = "/open-graph.jpg" } = Astro.props
 
-const {
-  title,
-  description,
-  image = "/open-graph.jpg",
-  titleKey,
-  descriptionKey,
-} = Astro.props
+const siteBase = `${(Astro.site?.href ?? "https://wooz27.github.io/").replace(/\/+$/, "")}/`
+const basePath = normalizeBasePath(Astro.url.pathname)
+const canonicalURL = `${siteBase}${localePath(lang, basePath).replace(/^\/+/, "")}`
+const enURL = `${siteBase}${localePath("en", basePath).replace(/^\/+/, "")}`
+const esURL = `${siteBase}${localePath("es", basePath).replace(/^\/+/, "")}`
+const imageURL = `${siteBase}${image.replace(/^\/+/, "")}`
+const ogLocale = lang === "es" ? "es_MX" : "en_US"
 ---
 
-<!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -27,35 +28,32 @@ const {
 <link rel="preload" href="/fonts/atkinson-regular.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="/fonts/atkinson-bold.woff" as="font" type="font/woff" crossorigin>
 
-<!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />
+<link rel="alternate" hreflang="en" href={enURL} />
+<link rel="alternate" hreflang="es" href={esURL} />
+<link rel="alternate" hreflang="x-default" href={enURL} />
 
-<!-- Primary Meta Tags -->
-<title data-i18n={titleKey}>{title}</title>
-<meta name="title" content={title} data-i18n-content={titleKey} />
-<meta name="description" content={description} data-i18n-content={descriptionKey} />
+<title>{title}</title>
+<meta name="title" content={title} />
+<meta name="description" content={description} />
 
-<!-- Open Graph / Facebook -->
 <meta property="og:type" content="website" />
-<meta property="og:url" content={Astro.url} />
-<meta property="og:title" content={title} data-i18n-content={titleKey} />
-<meta property="og:description" content={description} data-i18n-content={descriptionKey} />
-<meta property="og:image" content={new URL(image, Astro.url)} />
+<meta property="og:site_name" content="Reynaldo Manzanilla" />
+<meta property="og:locale" content={ogLocale} />
+<meta property="og:url" content={canonicalURL} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={imageURL} />
 
-<!-- Twitter -->
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={Astro.url} />
-<meta property="twitter:title" content={title} data-i18n-content={titleKey} />
-<meta property="twitter:description" content={description} data-i18n-content={descriptionKey} />
-<meta property="twitter:image" content={new URL(image, Astro.url)} />
+<meta property="twitter:url" content={canonicalURL} />
+<meta property="twitter:title" content={title} />
+<meta property="twitter:description" content={description} />
+<meta property="twitter:image" content={imageURL} />
 
-<!-- Sitemap -->
 <link rel="sitemap" href="/sitemap-index.xml" />
+<link rel="alternate" type="application/rss+xml" title={title} href={`${siteBase}rss.xml`} />
 
-<!-- RSS Feed -->
-<link rel="alternate" type="application/rss+xml" title={title} href={`${Astro.site}rss.xml`} />
-
-<!-- Global Scripts -->
 <script is:inline src="/js/theme.js"></script>
 <script is:inline src="/js/scroll.js"></script>
 <script is:inline src="/js/animate.js"></script>

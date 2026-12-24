@@ -1,48 +1,59 @@
 ---
 import { LINKS } from "@consts"
 import { cn } from "@lib/utils"
-import { translate } from "@i18n"
+import { translate, type Lang } from "@i18n"
+import { localePath, normalizeBasePath, switchLocalePath } from "@lib/routes"
 
-const { pathname } = Astro.url
-const subpath = pathname.match(/[^/]+/g)
+interface Props {
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const basePath = normalizeBasePath(Astro.url.pathname)
+const firstSegment =
+  basePath === "/" ? "/" : `/${basePath.split("/")[1]}`
+const otherLang: Lang = lang === "en" ? "es" : "en"
 ---
 
-<div id="drawer" class="fixed inset-0 h-0 z-40 overflow-hidden flex flex-col items-center justify-center md:hidden bg-neutral-100 dark:bg-neutral-900 transition-[height] duration-300 ease-in-out">
-  <nav class="flex flex-col items-center space-y-2">
+<div id="drawer" class="fixed inset-0 h-0 z-40 overflow-hidden flex flex-col items-center justify-center md:hidden bg-neutral-100 dark:bg-neutral-900 text-black/75 dark:text-white/75 transition-[height] duration-300 ease-in-out">
+  <nav class="flex flex-col items-center space-y-2" aria-label={lang === "es" ? "Navegación principal" : "Main navigation"}>
     {
-      LINKS.map((LINK) => (
-        <a
-          href={LINK.HREF}
-          data-i18n={LINK.KEY}
-          class={cn(
-            "flex items-center justify-center px-3 py-1 rounded-full",
-            "text-current hover:text-black dark:hover:text-white",
-            "hover:bg-black/5 dark:hover:bg-white/20",
-            "transition-colors duration-300 ease-in-out",
-            pathname === LINK.HREF || "/" + subpath?.[0] === LINK.HREF
-              ? "pointer-events-none bg-black dark:bg-white text-white dark:text-black"
-              : ""
-          )}
-        >
-          {translate("en", LINK.KEY)}
-        </a>
-      ))
+      LINKS.map((LINK) => {
+        const isActive = firstSegment === normalizeBasePath(LINK.HREF)
+        return (
+          <a
+            href={localePath(lang, LINK.HREF)}
+            aria-current={isActive ? "page" : undefined}
+            class={cn(
+              "flex items-center justify-center px-3 py-1 rounded-full",
+              "text-current hover:text-black dark:hover:text-white",
+              "hover:bg-black/5 dark:hover:bg-white/20",
+              "transition-colors duration-200 ease-out",
+              isActive
+                ? "pointer-events-none bg-black dark:bg-white text-white dark:text-black"
+                : ""
+            )}
+          >
+            {translate(lang, LINK.KEY)}
+          </a>
+        )
+      })
     }
   </nav>
 
-  <div class="flex gap-1 mt-5">
+  <div class="flex gap-2 mt-5">
     <a
-      href="/search"
-      aria-label={translate("en", "header.searchAria")}
-      data-i18n-aria-label="header.searchAria"
+      href={localePath(lang, "/search")}
+      aria-label={translate(lang, "header.searchAria")}
+      aria-current={firstSegment === "/search" ? "page" : undefined}
       class={cn(
-        "size-9 rounded-full p-2 items-center justify-center bg-transparent hover:bg-black/5 dark:hover:bg-white/20 stroke-current hover:stroke-black hover:dark:stroke-white border border-black/10 dark:border-white/25 transition-colors duration-300 ease-in-out",
-        pathname === "/search" || "/" + subpath?.[0] === "/search"
+        "flex size-9 rounded-full p-2 items-center justify-center bg-transparent hover:bg-black/5 dark:hover:bg-white/20 stroke-current hover:stroke-black hover:dark:stroke-white border border-black/10 dark:border-white/25 transition-colors duration-200 ease-out",
+        firstSegment === "/search"
           ? "pointer-events-none bg-black dark:bg-white text-white dark:text-black"
           : ""
       )}
     >
-      <svg class="size-full">
+      <svg aria-hidden="true" class="size-full">
         <use href="/ui.svg#search"></use>
       </svg>
     </a>
@@ -50,37 +61,38 @@ const subpath = pathname.match(/[^/]+/g)
     <a
       href="/rss.xml"
       target="_blank"
-      aria-label={translate("en", "header.rssAria")}
-      data-i18n-aria-label="header.rssAria"
-      class="size-9 rounded-full p-2 items-center justify-center bg-transparent hover:bg-black/5 dark:hover:bg-white/20 stroke-current hover:stroke-black hover:dark:stroke-white border border-black/10 dark:border-white/25 transition-colors duration-300 ease-in-out"
+      rel="noopener noreferrer"
+      aria-label={translate(lang, "header.rssAria")}
+      class="flex size-9 rounded-full p-2 items-center justify-center bg-transparent hover:bg-black/5 dark:hover:bg-white/20 stroke-current hover:stroke-black hover:dark:stroke-white border border-black/10 dark:border-white/25 transition-colors duration-200 ease-out"
     >
-      <svg class="size-full">
+      <svg aria-hidden="true" class="size-full">
         <use href="/ui.svg#rss"></use>
       </svg>
     </a>
 
     <button
+      type="button"
       id="drawer-theme-button"
-      aria-label={translate("en", "header.themeAria")}
-      data-i18n-aria-label="header.themeAria"
-      class="size-9 rounded-full p-2 items-center justify-center bg-transparent hover:bg-black/5 dark:hover:bg-white/20 stroke-current hover:stroke-black hover:dark:stroke-white border border-black/10 dark:border-white/25 transition-colors duration-300 ease-in-out"
+      aria-label={translate(lang, "header.themeAria")}
+      class="flex size-9 rounded-full p-2 items-center justify-center bg-transparent hover:bg-black/5 dark:hover:bg-white/20 stroke-current hover:stroke-black hover:dark:stroke-white border border-black/10 dark:border-white/25 transition-colors duration-200 ease-out"
     >
-      <svg class="block dark:hidden size-full">
+      <svg aria-hidden="true" class="block dark:hidden size-full">
         <use href="/ui.svg#sun"></use>
       </svg>
-      <svg class="hidden dark:block size-full">
+      <svg aria-hidden="true" class="hidden dark:block size-full">
         <use href="/ui.svg#moon"></use>
       </svg>
     </button>
 
-    <button
-      data-lang-toggle
-      aria-label={translate("en", "lang.toggleAria")}
-      data-i18n-aria-label="lang.toggleAria"
-      class="size-9 rounded-full items-center justify-center bg-transparent hover:bg-black/5 dark:hover:bg-white/20 text-current hover:text-black dark:hover:text-white border border-black/10 dark:border-white/25 transition-colors duration-300 ease-in-out text-xs font-semibold"
+    <a
+      href={switchLocalePath(Astro.url.pathname, otherLang)}
+      aria-label={translate(lang, "lang.toggleAria")}
+      rel="alternate"
+      hreflang={otherLang}
+      class="flex size-9 rounded-full items-center justify-center bg-transparent hover:bg-black/5 dark:hover:bg-white/20 text-current hover:text-black dark:hover:text-white border border-black/10 dark:border-white/25 transition-colors duration-200 ease-out text-xs font-semibold"
     >
-      <span data-i18n-lang-label>ES</span>
-    </button>
+      <span>{otherLang === "es" ? "ES" : "EN"}</span>
+    </a>
   </div>
 </div>
 

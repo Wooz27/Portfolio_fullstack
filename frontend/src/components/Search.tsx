@@ -3,15 +3,14 @@ import Fuse from "fuse.js"
 import ArrowCard from "@components/ArrowCard"
 import SearchBar from "@components/SearchBar"
 import type { Entry } from "@lib/api"
-import { createLang } from "@lib/useLang"
-import { translate } from "@i18n"
+import { translate, type Lang } from "@i18n"
 
 type Props = {
   data: Entry[]
+  lang: Lang
 }
 
 export default function Search(props: Props) {
-  const lang = createLang()
   const [query, setQuery] = createSignal("")
   const [results, setResults] = createSignal<Entry[]>([])
 
@@ -36,27 +35,28 @@ export default function Search(props: Props) {
     setQuery(target.value)
   }
 
+  const t = (key: string, params?: Record<string, string | number>) =>
+    translate(props.lang, key, params)
+
   return (
     <div class="flex flex-col">
       <SearchBar
         onSearchInput={onSearchInput}
         query={query}
         setQuery={setQuery}
-        placeholderText={translate(lang(), "search.placeholder")}
+        placeholderText={t("search.placeholder")}
+        clearLabel={t("search.clear")}
       />
 
       {query().length >= 2 && results().length >= 1 && (
         <div class="mt-12">
           <div class="text-sm uppercase mb-2">
-            {translate(lang(), "search.results", {
-              count: results().length,
-              query: query(),
-            })}
+            {t("search.results", { count: results().length, query: query() })}
           </div>
           <ul class="flex flex-col gap-3">
             {results().map((result) => (
               <li>
-                <ArrowCard entry={result} pill={true} />
+                <ArrowCard entry={result} pill={true} lang={props.lang} />
               </li>
             ))}
           </ul>

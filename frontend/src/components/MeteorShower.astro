@@ -37,6 +37,8 @@
   }, 3500);
 }
 
-// Create meteors on interval on two (2) seconds
-setInterval(createMeteor, 1500);
+// Create meteors on interval unless reduced motion is requested
+if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  setInterval(createMeteor, 1500);
+}
 </script>

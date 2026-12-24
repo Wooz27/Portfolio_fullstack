@@ -60,6 +60,7 @@
 
 html {
   overflow-y: scroll;
+  scroll-behavior: smooth;
   color-scheme: light;
   background-color: white;
   font-family: "Atkinson", sans-serif;
@@ -68,6 +69,16 @@ html {
 html.dark {
   color-scheme: dark;
   background-color: black;
+}
+
+::selection {
+  background-color: rgba(0, 0, 0, 0.14);
+  color: #000;
+}
+
+.dark ::selection {
+  background-color: rgba(255, 255, 255, 0.22);
+  color: #fff;
 }
 
 html,
@@ -87,7 +98,7 @@ main {
 
 header {
   @apply border-b;
-  @apply transition-all duration-300 ease-in-out;
+  @apply transition-[background-color,border-color,backdrop-filter] duration-200 ease-out;
 }
 
 header:not(.scrolled) {
@@ -105,7 +116,7 @@ article {
 }
 
 .page-heading {
-  @apply font-semibold text-black dark:text-white;
+  @apply text-3xl font-semibold text-black dark:text-white;
 }
 
 .blend {
@@ -126,8 +137,8 @@ article {
 /** styles for public /animate.js */
 .animate {
   opacity: 0;
-  transform: translateY(50px);
-  transition: opacity 1s ease, transform 1s ease;
+  transform: translateY(18px);
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .animate.show {
@@ -186,17 +197,42 @@ article img {
   @apply rotate-[315deg];
 }
 
+article pre:has(code) {
+  @apply pr-12;
+}
+
 .copy-cnt {
-  @apply absolute w-full;
-  top: var(--copy-btn-margin);
+  @apply absolute top-2 right-2;
 }
 
 .copy-btn {
-  @apply w-[30px] fixed;
-  left: calc(100% - var(--copy-btn-margin));
-  transform: translateX(-100%);
+  @apply flex size-8 items-center justify-center rounded border border-black/15 dark:border-white/20 bg-white/85 dark:bg-neutral-900/85 backdrop-blur-xs p-1.5 text-black/75 dark:text-white/80 hover:text-black dark:hover:text-white hover:bg-white dark:hover:bg-neutral-800 transition-colors duration-200;
 }
 
 .copy-svg {
-  @apply w-full aspect-square text-white opacity-70 hover:opacity-90;
+  @apply size-full text-current;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .animate {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }

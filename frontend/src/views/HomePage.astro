@@ -1,0 +1,257 @@
+---
+import PageLayout from "@layouts/PageLayout.astro"
+import ArrowCard from "@components/ArrowCard"
+import TwinklingStars from "@components/TwinklingStars.astro"
+import MeteorShower from "@components/MeteorShower.astro"
+import { SITE, SOCIALS, CONTACT } from "@consts"
+import { getPosts, getProjects, postToEntry, projectToEntry, sortEntriesByDate } from "@lib/api"
+import { localePath } from "@lib/routes"
+import { cvHref } from "@lib/cv"
+import { translate, type Lang } from "@i18n"
+import profile from "@data/profile.json"
+
+interface Props {
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const t = (key: string, params?: Record<string, string | number>) =>
+  translate(lang, key, params)
+
+const [rawPosts, rawProjects] = await Promise.all([getPosts(), getProjects()])
+const posts = sortEntriesByDate(
+  rawPosts.map((post) => postToEntry(post, lang)),
+).slice(0, 3)
+const projects = sortEntriesByDate(
+  rawProjects.map((project) => projectToEntry(project, lang)),
+).slice(0, 3)
+
+const cvUrl = cvHref(lang)
+const whatsappDigits = CONTACT.PHONE.replace(/\D/g, "")
+const whatsappUrl = whatsappDigits ? `https://wa.me/${whatsappDigits}` : ""
+---
+
+<PageLayout
+  lang={lang}
+  title={t("page.home.title")}
+  description={t("page.home.description")}
+>
+  <div class="absolute inset-0 block dark:hidden" aria-hidden="true">
+    <div id="particles1" class="fixed inset-0"></div>
+    <div id="particles2" class="fixed inset-0"></div>
+    <div id="particles3" class="fixed inset-0"></div>
+  </div>
+
+  <div class="absolute inset-0 bg-black hidden dark:block" aria-hidden="true">
+    <div id="stars1" class="fixed inset-0"></div>
+    <div id="stars2" class="fixed inset-0"></div>
+    <div id="stars3" class="fixed inset-0"></div>
+  </div>
+
+  <div id="galaxy" class="fixed inset-0" aria-hidden="true">
+    <div class="hidden dark:block">
+      <TwinklingStars />
+      <MeteorShower />
+    </div>
+  </div>
+
+  <script is:inline src="/js/bg.js"></script>
+
+  <section class="relative min-h-svh w-full overflow-hidden flex items-center justify-center pt-16 pb-10">
+    <div id="planetcont" class="animate pointer-events-none absolute inset-0 top-1/4 overflow-hidden" aria-hidden="true">
+      <div id="crescent" class="absolute top-0 left-1/2 -translate-x-1/2 w-[250vw] min-w-[1100px] min-h-[100vh] aspect-square rounded-full p-[1px] bg-linear-to-b from-black/25 dark:from-white/75 from-0% to-transparent to-5%">
+        <div id="planet" class="w-full h-full bg-white dark:bg-black rounded-full p-[1px] overflow-hidden flex justify-center">
+          <div id="blur" class="w-full h-20 rounded-full bg-neutral-900/25 dark:bg-white/25 blur-3xl" />
+        </div>
+      </div>
+    </div>
+
+    <div class="animate relative z-10 w-full">
+      <div class="mx-auto flex w-full max-w-2xl flex-col items-center px-5 text-center">
+        <p class="text-base md:text-lg font-semibold text-black/80 dark:text-white/85">
+          {SITE.TITLE}
+        </p>
+        <h1 class="mt-2 text-2xl sm:text-3xl lg:text-4xl font-bold tracking-[-0.02em] leading-[1.15] text-balance text-black dark:text-white">
+          {t("home.hero.headline")}
+        </h1>
+        <p class="mt-4 max-w-xl text-sm md:text-base leading-relaxed text-balance text-black/75 dark:text-white/80">
+          {t("home.hero.proof")}
+        </p>
+        <div id="ctaButtons" class="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <a
+            href={localePath(lang, "/projects")}
+            class="inline-flex items-center justify-center rounded-md px-4 py-2.5 text-sm font-semibold bg-black dark:bg-white text-white dark:text-black hover:opacity-80 transition-opacity duration-200 ease-out"
+          >
+            {t("home.cta.projects")}
+          </a>
+          <a
+            href={cvUrl}
+            download
+            class="inline-flex items-center justify-center rounded-md px-4 py-2.5 text-sm font-semibold border border-black/25 dark:border-white/25 text-black dark:text-white hover:bg-black/5 dark:hover:bg-white/15 transition-colors duration-200 ease-out"
+          >
+            {t("home.cta.cv")}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="relative bg-white dark:bg-black">
+    <div class="mx-auto max-w-screen-sm px-5 pt-8 pb-16 space-y-20">
+      <section class="animate">
+        <h2 class="font-semibold text-black dark:text-white mb-3">
+          {t("home.about.heading")}
+        </h2>
+        <article class="pb-0">
+          {profile.about[lang].map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+        </article>
+      </section>
+
+      <section class="animate">
+        <div class="space-y-4">
+          <div class="flex items-baseline justify-between gap-4">
+            <h2 class="font-semibold text-black dark:text-white">
+              {t("home.recentProjects")}
+            </h2>
+            <a href={localePath(lang, "/projects")} class="w-fit group flex gap-1 items-center underline decoration-[.5px] decoration-black/25 dark:decoration-white/50 hover:decoration-black dark:hover:decoration-white text-black dark:text-white underline-offset-2 blend">
+              <span class="text-sm text-black/75 dark:text-white/75 group-hover:text-black group-hover:dark:text-white blend">
+                {t("home.allProjects")}
+              </span>
+            </a>
+          </div>
+          <ul class="space-y-4">
+            {projects.map((project) => (
+              <li>
+                <ArrowCard entry={project} lang={lang} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section class="animate">
+        <div class="space-y-4">
+          <h2 class="font-semibold text-black dark:text-white">
+            {t("home.skills")}
+          </h2>
+          {profile.skills.map((category) => (
+            <div class="space-y-2">
+              <p class="text-sm font-semibold text-black dark:text-white">
+                {category.title[lang]}
+              </p>
+              <ul class="flex flex-wrap items-center gap-2">
+                {category.items.map((item) => (
+                  <li class="text-sm py-1 px-3 rounded border border-black/15 dark:border-white/20 text-black/80 dark:text-white/80">
+                    {item[lang]}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <div class="text-sm text-black/70 dark:text-white/70">
+            {t("home.builtNote")}
+          </div>
+        </div>
+      </section>
+
+      <section class="animate">
+        <div class="space-y-2">
+          <h2 class="font-semibold text-black dark:text-white">
+            {t("home.infrastructureTitle")}
+          </h2>
+          <p>{profile.infrastructure[lang]}</p>
+        </div>
+      </section>
+
+      <section class="animate">
+        <div class="space-y-5">
+          <div class="space-y-2">
+            <h2 class="font-semibold text-black dark:text-white">
+              {t("home.educationTitle")}
+            </h2>
+            <p>{profile.education[lang]}</p>
+          </div>
+          <div class="space-y-2">
+            <h2 class="font-semibold text-black dark:text-white">
+              {t("home.languagesTitle")}
+            </h2>
+            <p>{profile.languages[lang]}</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="animate">
+        <div class="space-y-4">
+          <div class="flex items-baseline justify-between gap-4">
+            <h2 class="font-semibold text-black dark:text-white">
+              {t("home.recentPosts")}
+            </h2>
+            <a href={localePath(lang, "/blog")} class="w-fit group flex gap-1 items-center underline decoration-[.5px] decoration-black/25 dark:decoration-white/50 hover:decoration-black dark:hover:decoration-white text-black dark:text-white underline-offset-2 blend">
+              <span class="text-sm text-black/75 dark:text-white/75 group-hover:text-black group-hover:dark:text-white blend">
+                {t("home.allPosts")}
+              </span>
+            </a>
+          </div>
+          <ul class="space-y-4">
+            {posts.map((post) => (
+              <li>
+                <ArrowCard entry={post} lang={lang} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section id="contact" class="animate scroll-mt-24">
+        <div>
+          <h2 class="font-semibold text-black dark:text-white">
+            {t("home.connect")}
+          </h2>
+          <p class="mt-1">{t("home.connectText")}</p>
+          <div class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 mt-4 items-baseline">
+            {CONTACT.LOCATION && (
+              <>
+                <span class="whitespace-nowrap text-black/70 dark:text-white/70">
+                  {t("home.locationLabel")}
+                </span>
+                <span class="min-w-0 text-black/85 dark:text-white/85">
+                  {CONTACT.LOCATION}
+                </span>
+              </>
+            )}
+            {whatsappUrl && (
+              <>
+                <span class="whitespace-nowrap text-black/70 dark:text-white/70">
+                  {t("home.whatsappLabel")}
+                </span>
+                <div class="min-w-0">
+                  <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="w-fit group inline-flex gap-1 items-center underline decoration-[.5px] decoration-black/25 dark:decoration-white/50 hover:decoration-black dark:hover:decoration-white text-black dark:text-white underline-offset-2 blend">
+                    <span class="text-black/80 dark:text-white/80 group-hover:text-black group-hover:dark:text-white blend">
+                      {CONTACT.PHONE}
+                    </span>
+                  </a>
+                </div>
+              </>
+            )}
+            {SOCIALS.map((social) => (
+              <>
+                <span class="whitespace-nowrap text-black/70 dark:text-white/70">
+                  {social.NAME}
+                </span>
+                <div class="min-w-0 truncate">
+                  <a href={social.HREF} target="_blank" rel="noopener noreferrer" class="w-fit group inline-flex gap-1 items-center underline decoration-[.5px] decoration-black/25 dark:decoration-white/50 hover:decoration-black dark:hover:decoration-white text-black dark:text-white underline-offset-2 blend">
+                    <span class="text-black/80 dark:text-white/80 group-hover:text-black group-hover:dark:text-white blend">
+                      {social.TEXT}
+                    </span>
+                  </a>
+                </div>
+              </>
+            ))}
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</PageLayout>

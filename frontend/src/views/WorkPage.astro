@@ -1,0 +1,76 @@
+---
+import PageLayout from "@layouts/PageLayout.astro"
+import TopLayout from "@layouts/TopLayout.astro"
+import BottomLayout from "@layouts/BottomLayout.astro"
+import { getWork, pickLocalized } from "@lib/api"
+import { translate, type Lang } from "@i18n"
+import { marked } from "marked"
+
+interface Props {
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const t = (key: string) => translate(lang, key)
+
+const items = await Promise.all(
+  (await getWork()).map(async (item) => ({
+    ...item,
+    roleText: pickLocalized(item.role, item.role_en, lang),
+    html: await marked.parse(
+      pickLocalized(item.content, item.content_en, lang) ?? "",
+    ),
+  })),
+)
+
+function formatMonthYear(input: string): string {
+  const parsed = new Date(`${input}T00:00:00`)
+  if (Number.isNaN(parsed.getTime())) return input
+  return Intl.DateTimeFormat(lang === "es" ? "es-ES" : "en-US", {
+    month: "short",
+    year: "numeric",
+  }).format(parsed)
+}
+
+function formatRange(start: string, end: string): string {
+  const endText =
+    !end || end === "Present" || end === "Presente"
+      ? t("work.present")
+      : formatMonthYear(end)
+  return `${formatMonthYear(start)} - ${endText}`
+}
+---
+
+<PageLayout
+  lang={lang}
+  title={t("page.work.title")}
+  description={t("page.work.description")}
+>
+  <TopLayout>
+    <div class="animate">
+      <h1 class="text-3xl font-semibold text-black dark:text-white mt-2">
+        {t("page.work.title")}
+      </h1>
+    </div>
+  </TopLayout>
+  <BottomLayout>
+    <ul>
+      {
+        items.map((entry) => (
+          <li class="animate border-b border-black/10 dark:border-white/25 mt-4 py-8 first-of-type:mt-0 first-of-type:pt-0 last-of-type:border-none">
+            <div class="text-sm uppercase mb-4">
+              {formatRange(entry.dateStart, entry.dateEnd)}
+            </div>
+            <div class="text-black dark:text-white font-semibold">
+              {entry.company}
+            </div>
+            <div class="text-sm font-semibold">
+              {entry.roleText}
+            </div>
+            <article class="prose dark:prose-invert" set:html={entry.html} />
+          </li>
+        ))
+      }
+    </ul>
+  </BottomLayout>
+</PageLayout>

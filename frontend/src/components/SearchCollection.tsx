@@ -4,17 +4,16 @@ import ArrowCard from "@components/ArrowCard"
 import { cn } from "@lib/utils"
 import SearchBar from "@components/SearchBar"
 import type { Entry } from "@lib/api"
-import { createLang } from "@lib/useLang"
-import { translate } from "@i18n"
+import { translate, type Lang } from "@i18n"
 
 type Props = {
   entryType: "posts" | "projects"
   tags: string[]
   data: Entry[]
+  lang: Lang
 }
 
 export default function SearchCollection(props: Props) {
-  const lang = createLang()
   const [query, setQuery] = createSignal("")
   const [filter, setFilter] = createSignal(new Set<string>())
   const [collection, setCollection] = createSignal<Entry[]>([])
@@ -78,43 +77,51 @@ export default function SearchCollection(props: Props) {
     }
   })
 
+  const t = (key: string, params?: Record<string, string | number>) =>
+    translate(props.lang, key, params)
+
   return (
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
-      <div class="col-span-3 sm:col-span-1">
+      <div class="col-span-3 sm:col-span-1 min-w-0">
         <div class="sticky top-24 mt-7">
           <SearchBar
             onSearchInput={onSearchInput}
             query={query}
             setQuery={setQuery}
-            placeholderText={translate(
-              lang(),
-              props.entryType === "posts" ? "search.searchPosts" : "search.searchProjects",
+            placeholderText={t(
+              props.entryType === "posts"
+                ? "search.searchPosts"
+                : "search.searchProjects",
             )}
+            clearLabel={t("search.clear")}
           />
           <div class="relative flex flex-row justify-between w-full">
             <p class="text-sm font-semibold uppercase my-4 text-black dark:text-white">
-              {translate(lang(), "search.tags")}
+              {t("search.tags")}
             </p>
             {filter().size > 0 && (
               <button
+                type="button"
                 onClick={clearFilters}
+                aria-label={t("search.clear")}
                 class="absolute flex justify-center items-center h-full w-10 right-0 top-0 stroke-neutral-400 dark:stroke-neutral-500 hover:stroke-neutral-600 hover:dark:stroke-neutral-300"
               >
-                <svg class="size-5">
+                <svg aria-hidden="true" class="size-5">
                   <use href={`/ui.svg#x`} />
                 </svg>
               </button>
             )}
           </div>
-          <ul class="flex flex-wrap sm:flex-col gap-1.5">
+          <ul class="flex flex-nowrap overflow-x-auto pb-2 sm:flex-col sm:flex-wrap sm:overflow-visible sm:pb-0 gap-1.5">
             <For each={props.tags}>
               {(tag) => (
-                <li class="sm:w-full">
+                <li class="shrink-0 sm:w-full">
                   <button
+                    type="button"
                     onClick={() => toggleTag(tag)}
                     class={cn(
                       "w-full px-2 py-1 rounded",
-                      "flex gap-2 items-center",
+                      "flex gap-2 items-center whitespace-nowrap sm:whitespace-normal",
                       "bg-black/5 dark:bg-white/10",
                       "hover:bg-black/10 hover:dark:bg-white/15",
                       "transition-colors duration-300 ease-in-out",
@@ -122,6 +129,7 @@ export default function SearchCollection(props: Props) {
                     )}
                   >
                     <svg
+                      aria-hidden="true"
                       class={cn(
                         "shrink-0 size-5 fill-black/50 dark:fill-white/50",
                         "transition-colors duration-300 ease-in-out",
@@ -148,24 +156,29 @@ export default function SearchCollection(props: Props) {
           </ul>
         </div>
       </div>
-      <div class="col-span-3 sm:col-span-2">
+      <div class="col-span-3 sm:col-span-2 min-w-0">
         <div class="flex flex-col">
-          <div class="flex justify-between flex-row mb-2">
+          <div class="flex justify-between flex-row mb-2 gap-3">
             <div class="text-sm uppercase">
-              {translate(lang(), "search.showing", {
+              {t("search.showing", {
                 shown: collection().length,
                 total: props.data.length,
-                type: translate(lang(), props.entryType === "posts" ? "entries.posts" : "entries.projects"),
+                type: t(
+                  props.entryType === "posts"
+                    ? "entries.posts"
+                    : "entries.projects",
+                ),
               })}
             </div>
             <button
+              type="button"
               onClick={toggleDescending}
-              class="flex flex-row gap-1 stroke-neutral-400 dark:stroke-neutral-500 hover:stroke-neutral-600 hover:dark:stroke-neutral-300 text-neutral-400 dark:text-neutral-500 hover:text-neutral-600 hover:dark:text-neutral-300"
+              class="flex flex-row gap-1 shrink-0 stroke-neutral-500 dark:stroke-neutral-400 text-neutral-600 dark:text-neutral-300 hover:text-black hover:dark:text-white"
             >
               <div class="text-sm uppercase">
-                {translate(lang(), descending() ? "search.descending" : "search.ascending")}
+                {t(descending() ? "search.descending" : "search.ascending")}
               </div>
-              <svg class="size-5 left-2 top-[0.45rem]">
+              <svg aria-hidden="true" class="size-5 left-2 top-[0.45rem]">
                 <use href={`/ui.svg#sort-descending`} class={descending() ? "block" : "hidden"}></use>
                 <use href={`/ui.svg#sort-ascending`} class={descending() ? "hidden" : "block"}></use>
               </svg>
@@ -174,7 +187,7 @@ export default function SearchCollection(props: Props) {
           <ul class="flex flex-col gap-3">
             {collection().map((entry) => (
               <li>
-                <ArrowCard entry={entry} />
+                <ArrowCard entry={entry} lang={props.lang} />
               </li>
             ))}
           </ul>

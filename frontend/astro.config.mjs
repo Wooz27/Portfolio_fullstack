@@ -16,16 +16,21 @@ const frontendPort = Number(
 )
 const frontendHost =
   process.env.FRONTEND_HOST || fileEnv.FRONTEND_HOST || "0.0.0.0"
+const defaultSiteUrl = "https://wooz27.github.io"
 const siteUrl =
   process.env.SITE_URL ||
   fileEnv.SITE_URL ||
   process.env.PUBLIC_SITE_URL ||
   fileEnv.PUBLIC_SITE_URL ||
-  `http://localhost:${frontendPort}`
+  defaultSiteUrl
 
 // https://astro.build/config
 export default defineConfig({
   site: siteUrl,
+  redirects: {
+    "/experience": "/work/",
+    "/es/experience": "/es/work/",
+  },
   server: {
     port: frontendPort,
     host: frontendHost,
