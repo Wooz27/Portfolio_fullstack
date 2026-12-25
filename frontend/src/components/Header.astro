@@ -16,7 +16,6 @@ const firstSegment =
 const otherLang: Lang = lang === "en" ? "es" : "en"
 const brandText = BRAND_LABEL || translate(lang, "brand.label") || SITE.TITLE
 const brandHref = localePath(lang, "/")
-const contactHref = `${localePath(lang, "/")}#contact`
 ---
 
 <header id="header" class="fixed top-0 w-full h-16 z-50 text-black/80 dark:text-white/85">
@@ -58,12 +57,6 @@ const contactHref = `${localePath(lang, "/")}#contact`
             )
           })
         }
-        <a
-          href={contactHref}
-          class="h-8 rounded-full px-3 text-current whitespace-nowrap flex items-center justify-center transition-colors duration-200 ease-out hover:bg-black/5 dark:hover:bg-white/20 hover:text-black dark:hover:text-white"
-        >
-          {translate(lang, "nav.contact")}
-        </a>
       </nav>
 
       <div class="buttons flex shrink-0 items-center gap-1.5">

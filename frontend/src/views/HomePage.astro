@@ -3,7 +3,7 @@ import PageLayout from "@layouts/PageLayout.astro"
 import ArrowCard from "@components/ArrowCard"
 import TwinklingStars from "@components/TwinklingStars.astro"
 import MeteorShower from "@components/MeteorShower.astro"
-import { SITE, SOCIALS, CONTACT } from "@consts"
+import { SITE } from "@consts"
 import {
   getAbout,
   getPosts,
@@ -76,8 +76,6 @@ const languageItems =
     : []
 
 const cvUrl = cvHref(lang)
-const whatsappDigits = CONTACT.PHONE.replace(/\D/g, "")
-const whatsappUrl = whatsappDigits ? `https://wa.me/${whatsappDigits}` : ""
 ---
 
 <PageLayout
@@ -287,55 +285,6 @@ const whatsappUrl = whatsappDigits ? `https://wa.me/${whatsappDigits}` : ""
               </li>
             ))}
           </ul>
-        </div>
-      </section>
-
-      <section id="contact" class="animate scroll-mt-24">
-        <div>
-          <h2 class="font-semibold text-black dark:text-white">
-            {t("home.connect")}
-          </h2>
-          <p class="mt-1">{t("home.connectText")}</p>
-          <div class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 mt-4 items-baseline">
-            {CONTACT.LOCATION && (
-              <>
-                <span class="whitespace-nowrap text-black/70 dark:text-white/70">
-                  {t("home.locationLabel")}
-                </span>
-                <span class="min-w-0 text-black/85 dark:text-white/85">
-                  {CONTACT.LOCATION}
-                </span>
-              </>
-            )}
-            {whatsappUrl && (
-              <>
-                <span class="whitespace-nowrap text-black/70 dark:text-white/70">
-                  {t("home.whatsappLabel")}
-                </span>
-                <div class="min-w-0">
-                  <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="w-fit group inline-flex gap-1 items-center underline decoration-[.5px] decoration-black/25 dark:decoration-white/50 hover:decoration-black dark:hover:decoration-white text-black dark:text-white underline-offset-2 blend">
-                    <span class="text-black/80 dark:text-white/80 group-hover:text-black group-hover:dark:text-white blend">
-                      {CONTACT.PHONE}
-                    </span>
-                  </a>
-                </div>
-              </>
-            )}
-            {SOCIALS.map((social) => (
-              <>
-                <span class="whitespace-nowrap text-black/70 dark:text-white/70">
-                  {social.NAME}
-                </span>
-                <div class="min-w-0 truncate">
-                  <a href={social.HREF} target="_blank" rel="noopener noreferrer" class="w-fit group inline-flex gap-1 items-center underline decoration-[.5px] decoration-black/25 dark:decoration-white/50 hover:decoration-black dark:hover:decoration-white text-black dark:text-white underline-offset-2 blend">
-                    <span class="text-black/80 dark:text-white/80 group-hover:text-black group-hover:dark:text-white blend">
-                      {social.TEXT}
-                    </span>
-                  </a>
-                </div>
-              </>
-            ))}
-          </div>
         </div>
       </section>
     </div>

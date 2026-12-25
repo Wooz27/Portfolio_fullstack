@@ -23,6 +23,15 @@ const en: Record<string, string> = {
   "page.search.title": "Search",
   "page.search.description":
     "Search projects and posts by Reynaldo Manzanilla, AI Solutions Engineer.",
+  "page.contact.title": "Contact",
+  "page.contact.description":
+    "Get in touch with Reynaldo Manzanilla for remote engineering roles, AI systems, or freelance projects.",
+  "page.contact.subtitle": "Direct channels for projects, collaborations, and remote roles.",
+
+  "contact.directTitle": "Direct contact",
+  "contact.linksTitle": "Profiles and links",
+  "contact.detailsTitle": "Details",
+  "contact.cvPrompt": "Need my resume in PDF?",
 
   "nav.home": "Home",
   "nav.work": "Experience",
@@ -144,6 +153,15 @@ const es: Record<string, string> = {
   "page.search.title": "Buscar",
   "page.search.description":
     "Buscar proyectos y publicaciones de Reynaldo Manzanilla, ingeniero de soluciones de IA.",
+  "page.contact.title": "Contacto",
+  "page.contact.description":
+    "Contacta a Reynaldo Manzanilla para posiciones remotas, sistemas de IA o proyectos freelance.",
+  "page.contact.subtitle": "Canales directos para proyectos, colaboraciones y vacantes remotas.",
+
+  "contact.directTitle": "Contacto directo",
+  "contact.linksTitle": "Perfiles y enlaces",
+  "contact.detailsTitle": "Datos",
+  "contact.cvPrompt": "¿Necesitas mi CV en PDF?",
 
   "nav.home": "Inicio",
   "nav.work": "Experiencia",

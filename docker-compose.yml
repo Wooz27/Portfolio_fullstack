@@ -13,8 +13,8 @@ services:
       RAG_CV_DIR: /app/cv
       SQLITE_PATH: /app/data/db.sqlite3
     volumes:
-      - ./backend/data:/app/data
-      - ./backend/media:/app/media
+      - portfolio_data:/app/data
+      - portfolio_media:/app/media
       - ./frontend/public/cv:/app/cv:ro
     depends_on:
       - redis
@@ -60,10 +60,16 @@ services:
     ports:
       - "${HOST_BIND:-127.0.0.1}:${GATEWAY_PORT:-8080}:80"
     volumes:
+      - portfolio_media:/srv/media:ro
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
-      - ./backend/media:/srv/media:ro
     depends_on:
       backend:
         condition: service_healthy
       frontend:
         condition: service_started
+
+volumes:
+  portfolio_data:
+    name: portfolio_data
+  portfolio_media:
+    name: portfolio_media

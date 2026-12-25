@@ -16,6 +16,7 @@ export const LINKS: Links = [
   { KEY: "nav.work", HREF: "/work" },
   { KEY: "nav.blog", HREF: "/blog" },
   { KEY: "nav.projects", HREF: "/projects" },
+  { KEY: "nav.contact", HREF: "/contact" },
 ]
 
 export const BRAND_LABEL = env.PUBLIC_BRAND_LABEL || ""
