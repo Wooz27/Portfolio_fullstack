@@ -22,6 +22,11 @@ from .guardrails import (
     sanitize_user_input,
     scrub_output_text,
 )
+from .observability import (
+    ensure_phoenix_tracing,
+    record_guardrail_event,
+    trace_assistant_turn,
+)
 from .store import get_manifest, search_knowledge
 
 logger = logging.getLogger(__name__)
@@ -210,6 +215,7 @@ def _get_agent():
         if _cached_agent is not None and _cached_agent_signature == signature:
             return _cached_agent
 
+        ensure_phoenix_tracing()
         checkpointer, _ = _get_checkpointer()
         primary_model = _build_chat_model(
             cfg["model"], streaming=True, max_tokens=int(cfg["max_tokens"])
@@ -285,9 +291,17 @@ def chat_with_assistant(
     tid = (thread_id or "").strip() or str(uuid.uuid4())
     clean_message = sanitize_user_input(message)
     if detect_adversarial_prompt(clean_message):
+        reply = refusal_message(lang)
+        record_guardrail_event(
+            session_id=tid,
+            lang=lang,
+            question=clean_message,
+            answer=reply,
+            current_slug=current_slug,
+        )
         return {
             "thread_id": tid,
-            "answer": refusal_message(lang),
+            "answer": reply,
             "sources": [],
         }
 
@@ -298,10 +312,15 @@ def chat_with_assistant(
     tok_sources = _request_sources.set(sources)
     try:
         agent = _get_agent()
-        result = agent.invoke(
-            {"messages": [{"role": "user", "content": _build_user_prompt(clean_message, lang, current_slug)}]},
-            config={"configurable": {"thread_id": tid}, "recursion_limit": 12},
-        )
+        with trace_assistant_turn(
+            session_id=tid,
+            lang=lang,
+            current_slug=current_slug,
+        ):
+            result = agent.invoke(
+                {"messages": [{"role": "user", "content": _build_user_prompt(clean_message, lang, current_slug)}]},
+                config={"configurable": {"thread_id": tid}, "recursion_limit": 12},
+            )
         messages: list[BaseMessage] = result.get("messages", [])
         answer = ""
         for msg in reversed(messages):
@@ -354,8 +373,16 @@ def stream_assistant_chat(
     tid = (thread_id or "").strip() or str(uuid.uuid4())
     clean_message = sanitize_user_input(message)
     if detect_adversarial_prompt(clean_message):
+        reply = refusal_message(lang)
+        record_guardrail_event(
+            session_id=tid,
+            lang=lang,
+            question=clean_message,
+            answer=reply,
+            current_slug=current_slug,
+        )
         yield {"event": "meta", "thread_id": tid}
-        yield {"event": "token", "text": refusal_message(lang)}
+        yield {"event": "token", "text": reply}
         yield {"event": "done", "thread_id": tid, "sources": []}
         return
 
@@ -385,52 +412,57 @@ def stream_assistant_chat(
         prompt = _build_user_prompt(clean_message, lang, current_slug)
         emitted_tokens = False
 
-        for chunk, metadata in agent.stream(
-            {"messages": [{"role": "user", "content": prompt}]},
-            config={"configurable": {"thread_id": tid}, "recursion_limit": 12},
-            stream_mode="messages",
+        with trace_assistant_turn(
+            session_id=tid,
+            lang=lang,
+            current_slug=current_slug,
         ):
-            node_name = str((metadata or {}).get("langgraph_node", "")).lower()
+            for chunk, metadata in agent.stream(
+                {"messages": [{"role": "user", "content": prompt}]},
+                config={"configurable": {"thread_id": tid}, "recursion_limit": 12},
+                stream_mode="messages",
+            ):
+                node_name = str((metadata or {}).get("langgraph_node", "")).lower()
 
-            if "summar" in node_name:
-                if not emitted_tokens and isinstance(chunk, AIMessageChunk):
-                    ev = make_status("summarizing")
-                    if ev:
-                        yield ev
-                continue
+                if "summar" in node_name:
+                    if not emitted_tokens and isinstance(chunk, AIMessageChunk):
+                        ev = make_status("summarizing")
+                        if ev:
+                            yield ev
+                    continue
 
-            if isinstance(chunk, ToolMessage):
-                if not emitted_tokens:
-                    ev = make_status("reading", len(sources))
-                    if ev:
-                        yield ev
-                continue
+                if isinstance(chunk, ToolMessage):
+                    if not emitted_tokens:
+                        ev = make_status("reading", len(sources))
+                        if ev:
+                            yield ev
+                    continue
 
-            if not isinstance(chunk, AIMessageChunk):
-                continue
+                if not isinstance(chunk, AIMessageChunk):
+                    continue
 
-            tool_chunks = getattr(chunk, "tool_call_chunks", None)
-            if tool_chunks:
-                if not emitted_tokens:
-                    tool_names = [
-                        str(tc.get("name", "")).strip()
-                        for tc in tool_chunks
-                        if isinstance(tc, dict) and tc.get("name")
-                    ]
-                    phase = (
-                        "searching"
-                        if not tool_names or any("search" in name for name in tool_names)
-                        else "tool"
-                    )
-                    ev = make_status(phase)
-                    if ev:
-                        yield ev
-                continue
+                tool_chunks = getattr(chunk, "tool_call_chunks", None)
+                if tool_chunks:
+                    if not emitted_tokens:
+                        tool_names = [
+                            str(tc.get("name", "")).strip()
+                            for tc in tool_chunks
+                            if isinstance(tc, dict) and tc.get("name")
+                        ]
+                        phase = (
+                            "searching"
+                            if not tool_names or any("search" in name for name in tool_names)
+                            else "tool"
+                        )
+                        ev = make_status(phase)
+                        if ev:
+                            yield ev
+                    continue
 
-            delta = scrub_output_text(_extract_text_from_chunk(chunk))
-            if delta:
-                emitted_tokens = True
-                yield {"event": "token", "text": delta}
+                delta = scrub_output_text(_extract_text_from_chunk(chunk))
+                if delta:
+                    emitted_tokens = True
+                    yield {"event": "token", "text": delta}
         yield {"event": "done", "thread_id": tid, "sources": sources}
     finally:
         _request_lang.reset(tok_lang)
